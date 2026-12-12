@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block titolo %}Importa{% endblock %}{% block corpo %}
+<h1>Importa dispositivi da CSV</h1>
+<form method="post" enctype="multipart/form-data" class="card">
+<p>Il file (separato da <code>;</code> o <code>,</code>, salvabile da Excel o LibreOffice Calc) deve avere nella prima riga queste intestazioni (bastano quelle che hai, <b>tipologia</b> è obbligatoria):</p>
+<p><code>{{ campi|join(';') }}</code></p>
+<p>Le date vanno nel formato AAAA-MM-GG. I dispositivi importati risultano "In magazzino".</p>
+<input type="file" name="file" accept=".csv,text/csv" required> <button class="btn primario">Importa</button>
+</form>{% endblock %}

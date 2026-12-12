@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block titolo %}Verbale {{ v.numero }}{% endblock %}{% block corpo %}
+<div class="intestazione"><h1>Verbale di {{ v.tipo }} n. {{ v.numero }}</h1>
+<div>{% if pdf_ok %}<a class="btn primario" target="_blank" href="{{ url_for('verbale_pdf', id=v.id, stampa=1) }}">🖨 Apri PDF / Stampa</a> <a class="btn" href="{{ url_for('verbale_pdf', id=v.id) }}">Scarica PDF</a>{% endif %}
+<a class="btn {% if not pdf_ok %}primario{% endif %}" href="{{ url_for('verbale_odt', id=v.id) }}">Scarica ODT</a></div></div>
+<p><b>{{ v.nome }}</b> · {{ v.data|data_it }}{% if v.note %} · <i>{{ v.note }}</i>{% endif %}</p>
+<table><tr><th>Tipologia</th><th>Marca e modello</th><th>Inv.</th><th>Seriale</th><th>Fornitore</th><th>Fattura</th></tr>
+{% for r in righe %}<tr><td><a href="{{ url_for('dispositivo', id=r.dispositivo_id) }}">{{ r.tipologia }}</a></td><td>{{ r.marca_modello or '' }}</td><td>{{ r.inventario or '' }}</td><td>{{ r.seriale or '' }}</td><td>{{ r.fornitore or '' }}</td><td>{{ r.fattura or '' }}</td></tr>{% endfor %}</table>
+<h2>Copia firmata</h2>
+<div class="card">
+{% if allegati %}<ul class="allegati">{% for a in allegati %}<li>📎 <a href="{{ url_for('allegato', id=a.id) }}" target="_blank">{{ a.nome_originale }}</a>
+<small>caricato il {{ a.caricato_il[:10]|data_it }} da {{ a.utente or '' }}</small> · <a href="{{ url_for('allegato', id=a.id, scarica=1) }}">scarica</a>
+{% if puo_scrivere %}<form method="post" action="{{ url_for('elimina_allegato', id=a.id) }}" class="inline" data-conferma="Eliminare questo allegato?"><button class="link-pericolo">elimina</button></form>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="vuoto">Nessuna copia firmata archiviata. Stampa il verbale, fallo firmare, scansionalo (o fai una foto) e caricalo qui.</p>{% endif %}
+{% if puo_scrivere %}<form method="post" enctype="multipart/form-data" action="{{ url_for('carica_firmato', id=v.id) }}" class="riga-form">
+<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff" multiple required> <button class="btn primario">Carica copia firmata</button></form>{% endif %}
+</div>
+{% if not pdf_ok %}<p class="vuoto">Per generare il PDF direttamente installa LibreOffice su questo computer (gratuito). Nel frattempo apri l'ODT e usa File → Esporta come PDF.</p>{% endif %}
+{% if not allegati and puo_scrivere %}<form method="post" action="{{ url_for('annulla_verbale', id=v.id) }}" data-conferma="Annullare il verbale e ripristinare lo stato dei dispositivi?"><button class="btn pericolo">Annulla verbale (errore di inserimento)</button></form>{% endif %}
+{% endblock %}

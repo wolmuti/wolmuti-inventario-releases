@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block titolo %}Home{% endblock %}{% block corpo %}
+<div class="azioni-grandi">
+  <a class="grande scrive" href="{{ url_for('movimento', tipo='consegna') }}"><b>📤 Consegna dispositivi</b><span>Assegna dispositivi a un dipendente e stampa il verbale</span></a>
+  <a class="grande scrive" href="{{ url_for('movimento', tipo='restituzione') }}"><b>📥 Restituzione</b><span>Registra i dispositivi riconsegnati</span></a>
+  <a class="grande scrive" href="{{ url_for('dispositivo') }}"><b>➕ Nuovo dispositivo</b><span>Aggiungi un bene all'inventario</span></a>
+</div>
+<div class="stats">
+  {% for s, n in conteggi.items() %}<a href="{{ url_for('dispositivi', stato=s) }}" class="stat"><b>{{ n }}</b>{{ STATI[s] }}</a>{% endfor %}
+  <a href="{{ url_for('dipendenti') }}" class="stat"><b>{{ n_dipendenti }}</b>Dipendenti</a>
+  <a href="{{ url_for('verbali', firmati='no') }}" class="stat {{ 'attenzione' if da_firmare }}"><b>{{ da_firmare }}</b>Verbali senza copia firmata</a>
+</div>
+{% if scad %}<h2>⚠️ Scadenze vicine</h2>{% with righe=scad %}{% include '_scadenze.html' %}{% endwith %}
+<p><a href="{{ url_for('pagina_scadenze') }}">Tutte le scadenze →</a></p>{% endif %}
+<h2>Ultimi verbali</h2>
+{% if ultimi %}<table><tr><th>N.</th><th>Tipo</th><th>Data</th><th>Dipendente</th><th>Firmato</th><th></th></tr>
+{% for v in ultimi %}<tr><td>{{ v.numero }}</td><td><span class="tag {{ v.tipo }}">{{ v.tipo }}</span></td><td>{{ v.data|data_it }}</td><td>{{ v.nome }}</td><td>{{ '✅' if v.firmati else '—' }}</td>
+<td><a href="{{ url_for('verbale', id=v.id) }}">Apri</a></td></tr>{% endfor %}</table>
+{% else %}<p class="vuoto">Nessun verbale ancora. Inizia aggiungendo <a href="{{ url_for('dispositivo') }}">dispositivi</a> e <a href="{{ url_for('dipendente') }}">dipendenti</a>, poi fai una consegna.</p>{% endif %}
+{% endblock %}

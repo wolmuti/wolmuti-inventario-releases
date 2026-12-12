@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Dati dell'app (database, verbali firmati, chiavi di sessione, log)
+app/dati/
+dati/
+*.sqlite
+*.sqlite3
+*.db
+.secret_key
+.statistiche_inviate
+
+# Sito: database statistiche e file scaricabili
+sito/dati/*
+!sito/dati/.htaccess
+sito/file/
+sito/geo/*.mmdb
+
+# Build e pacchetti
+build/
+dist/
+*.exe
+*.zip
+*.msi
+*.dmg
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

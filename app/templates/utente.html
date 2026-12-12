@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block titolo %}Utente{% endblock %}{% block corpo %}
+<p><a href="{{ url_for('utenti') }}">← Utenti</a></p>
+<h1>{{ riga.username if riga else 'Nuovo utente' }}</h1>
+<form method="post" class="card griglia">
+<label>Nome utente *<input name="username" required value="{{ riga.username if riga else '' }}" autocomplete="off"></label>
+<label>Nome e cognome<input name="nome" value="{{ riga.nome or '' if riga else '' }}"></label>
+<label>Ruolo<select name="ruolo">{% for k, l in RUOLI.items() %}<option value="{{ k }}" {% if (riga and riga.ruolo == k) or (not riga and k == 'operatore') %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+{% if riga %}<label>Stato<select name="attivo"><option value="1">Attivo</option><option value="0" {% if not riga.attivo %}selected{% endif %}>Disattivato (non può entrare)</option></select></label>{% endif %}
+<label>{{ 'Nuova password (lascia vuoto per non cambiarla)' if riga else 'Password (almeno 8 caratteri) *' }}<input type="password" name="password" {% if not riga %}required{% endif %} minlength="8" autocomplete="new-password"></label>
+<div class="largo legenda"><ul>{% for k, d in descrizioni.items() %}<li><b>{{ RUOLI[k] }}</b>: {{ d }}</li>{% endfor %}</ul></div>
+<div class="largo bottoni"><button class="btn primario">Salva</button></div>
+</form>{% endblock %}

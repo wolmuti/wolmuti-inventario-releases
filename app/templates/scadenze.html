@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block titolo %}Scadenze{% endblock %}{% block corpo %}
+<h1>Scadenze garanzia e noleggio</h1>
+<form class="filtri"><label class="inline">Mostra scaduti e in scadenza entro <input type="number" name="giorni" value="{{ giorni }}" min="0" style="width:80px"> giorni</label><button class="btn">Aggiorna</button></form>
+{% include '_scadenze.html' %}
+<p class="vuoto">Il preavviso predefinito si cambia in Impostazioni. Le date si inseriscono nella scheda di ogni dispositivo. I dispositivi dismessi non sono considerati.</p>
+{% endblock %}

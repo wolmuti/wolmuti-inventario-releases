@@ -1,0 +1,17 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Licenza · Inventario</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main style="max-width:760px">
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+<div class="card colonna"><h1>📦 Inventario Interno {{ versione }}</h1>
+<p>Prima di usare il programma leggi e accetta la licenza d'uso e l'informativa.</p>
+<pre class="licenza">{{ testo }}</pre>
+{% if puo_accettare %}
+<form method="post" class="colonna">
+  <label class="inline"><input type="checkbox" name="accetto" value="1" required> &nbsp;Ho letto e accetto la licenza d'uso e l'informativa sul conteggio anonimo delle installazioni</label>
+  <button class="btn primario">Accetto e continua</button>
+</form>
+{% else %}
+<div class="flash avviso">La nuova versione deve essere accettata da un <b>amministratore</b>. Chiedi a un amministratore di accedere e accettare la licenza.</div>
+<a class="btn" href="{{ url_for('logout') }}">Esci</a>
+{% endif %}
+</div></main></body></html>

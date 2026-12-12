@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block titolo %}Dispositivi{% endblock %}{% block corpo %}
+<div class="intestazione"><h1>Dispositivi</h1>
+<div><a class="btn primario scrive" href="{{ url_for('dispositivo') }}">+ Nuovo</a> <a class="btn scrive" href="{{ url_for('importa_dispositivi') }}">Importa CSV</a> <a class="btn" href="{{ url_for('esporta_dispositivi') }}">Esporta CSV</a></div></div>
+<form class="filtri"><input name="q" value="{{ q }}" placeholder="Cerca per tipo, modello, inventario, seriale, persona…">
+<select name="stato" onchange="this.form.submit()"><option value="">Tutti gli stati</option>{% for k, l in STATI.items() %}<option value="{{ k }}" {% if k == stato %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+{% for k, lista, etichetta in [('tipologia', categorie, 'Tutte le categorie'), ('fornitore', fornitori, 'Tutti i fornitori'), ('sede', sedi, 'Tutte le sedi'), ('reparto', reparti, 'Tutti i reparti')] %}
+<select name="{{ k }}" onchange="this.form.submit()"><option value="">{{ etichetta }}</option>{% for n in lista %}<option {% if filtri[k] == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>{% endfor %}
+<button class="btn">Cerca</button></form>
+<form action="{{ url_for('etichette') }}" target="_blank" id="f-etichette">
+<div class="barra-selezione"><label class="inline"><input type="checkbox" onclick="document.querySelectorAll('.sel').forEach(c => c.checked = this.checked)"> seleziona tutti</label>
+<button class="btn">🏷 Stampa etichette QR dei selezionati</button></div>
+<table><tr><th></th><th>Tipologia</th><th>Marca e modello</th><th>Inv.</th><th>Seriale</th><th>Fornitore</th><th>Sede</th><th>Stato</th></tr>
+{% for r in righe %}<tr class="cliccabile" onclick="if (event.target.type !== 'checkbox') location='{{ url_for('dispositivo', id=r.id) }}'">
+<td><input type="checkbox" class="sel" name="ids" value="{{ r.id }}"></td><td>{{ r.tipologia }}</td><td>{{ r.marca_modello or '' }}</td><td>{{ r.inventario or '' }}</td><td>{{ r.seriale or '' }}</td><td>{{ r.fornitore or '' }}</td><td>{{ r.sede or '' }}</td>
+<td><span class="tag {{ r.stato }}">{{ STATI[r.stato] }}</span>{% if r.assegnatario %} · {{ r.assegnatario }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="vuoto">Nessun dispositivo trovato.</td></tr>{% endfor %}</table></form>
+{% endblock %}

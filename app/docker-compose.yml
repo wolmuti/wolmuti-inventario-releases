@@ -1,0 +1,11 @@
+services:
+  inventario:
+    build: .
+    container_name: inventario
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dati:/dati        # database, logo e modello restano qui (da includere nei backup del NAS)
+    environment:
+      - TZ=Europe/Rome

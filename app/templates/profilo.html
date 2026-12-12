@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block titolo %}Cambia password{% endblock %}{% block corpo %}
+<h1>Cambia password</h1>
+<form method="post" class="card colonna stretta" data-sempre>
+<label>Password attuale<input type="password" name="attuale" required autocomplete="current-password"></label>
+<label>Nuova password (almeno 8 caratteri)<input type="password" name="nuova" required minlength="8" autocomplete="new-password"></label>
+<label>Ripeti la nuova password<input type="password" name="nuova2" required minlength="8" autocomplete="new-password"></label>
+<div class="bottoni"><button class="btn primario">Salva</button></div></form>
+{% endblock %}

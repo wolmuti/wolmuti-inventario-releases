@@ -1,0 +1,47 @@
+:root{--blu:#1f5fa8;--bordo:#d9dee5;--sfondo:#f5f7fa;--testo:#1d2430}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--sfondo);color:var(--testo)}
+a{color:var(--blu)}main{max-width:1150px;margin:0 auto;padding:20px}main.stretto{max-width:380px;margin-top:10vh}
+.top{background:#fff;border-bottom:1px solid var(--bordo);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 20px;gap:10px;position:sticky;top:0;z-index:2}
+.brand{font-weight:700;font-size:18px;text-decoration:none;color:var(--testo)}.brand small{font-weight:400;color:#667;font-size:13px;margin-left:6px}
+nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}nav a{text-decoration:none;color:var(--testo)}nav a:hover{color:var(--blu)}
+h1{font-size:24px;margin:8px 0 16px}h2{font-size:18px;margin:24px 0 10px}
+.btn{display:inline-block;padding:7px 14px;border:1px solid var(--bordo);border-radius:6px;background:#fff;color:var(--testo);text-decoration:none;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--blu)}.btn.primario{background:var(--blu);border-color:var(--blu);color:#fff}.btn.pericolo{color:#b42318;border-color:#f3c3be;margin-top:24px}
+nav .btn.primario{color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bordo);border-radius:8px;overflow:hidden}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bordo);vertical-align:middle}th{background:#eef2f7;font-weight:600;font-size:13px}
+tr.cliccabile{cursor:pointer}tr.cliccabile:hover,tr.scelta:hover{background:#f0f6ff}tr.spento{color:#99a}
+.card{background:#fff;border:1px solid var(--bordo);border-radius:10px;padding:18px;margin-bottom:18px}
+.griglia{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.largo{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}label.inline{flex-direction:row;align-items:center;font-weight:400}
+input,select,textarea{font:inherit;padding:8px;border:1px solid var(--bordo);border-radius:6px;background:#fff;font-weight:400}
+input[type=checkbox]{width:18px;height:18px}.griglia h2{margin:6px 0 0}
+.bottoni{display:flex;gap:8px;margin-top:10px}.intestazione{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.filtri{display:flex;gap:8px;margin-bottom:12px}.filtri input{flex:1}input.filtro{width:100%;margin-bottom:10px}
+.flash{padding:10px 14px;border-radius:6px;margin-bottom:14px;background:#e8f3ff}.flash.ok{background:#e7f6ec}.flash.errore{background:#fdecea}.flash.avviso{background:#fff6e0}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef2f7}
+.tag.magazzino{background:#e7f6ec}.tag.assegnato,.tag.consegna{background:#e8f0ff}.tag.guasto{background:#fff2d6}.tag.dismesso{background:#eee;color:#777}.tag.restituzione{background:#f3e8ff}
+.azioni-grandi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+.grande{background:#fff;border:1px solid var(--bordo);border-radius:10px;padding:18px;text-decoration:none;color:var(--testo);display:flex;flex-direction:column;gap:4px}
+.grande:hover{border-color:var(--blu)}.grande b{font-size:17px}.grande span{color:#667;font-size:13px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{background:#fff;border:1px solid var(--bordo);border-radius:8px;padding:10px 16px;text-decoration:none;color:#556;font-size:13px;display:flex;flex-direction:column}
+.stat b{font-size:22px;color:var(--testo)}.vuoto{color:#778}.anteprima-logo{max-height:60px;vertical-align:middle;margin-top:6px}
+.schede{display:flex;gap:4px;border-bottom:1px solid var(--bordo);margin-bottom:8px;flex-wrap:wrap}
+.schede a{padding:8px 14px;text-decoration:none;color:var(--testo);border-radius:6px 6px 0 0}.schede a.attiva{background:#fff;border:1px solid var(--bordo);border-bottom-color:#fff;margin-bottom:-1px;font-weight:600}
+.suggerimento{color:#667;font-size:13px;margin:0}small{font-weight:400;color:#778}.filtri select{max-width:180px}
+.badge{background:#d92d20;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:600}
+.menu-utente{position:relative}.menu-utente summary{cursor:pointer;list-style:none}.menu-utente summary::-webkit-details-marker{display:none}
+.menu-utente>div{position:absolute;right:0;top:28px;background:#fff;border:1px solid var(--bordo);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-width:190px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.colonna{display:flex;flex-direction:column;gap:12px}.stretta{max-width:420px}.nowrap{white-space:nowrap}
+.legenda ul{margin:6px 0 0;padding-left:18px}.legenda{font-size:13px}
+.tag.scaduto{background:#fdecea;color:#b42318}.tag.urgente{background:#fff2d6}.tag.presto{background:#eef2f7}
+.stat.attenzione b{color:#b54708}.barra-selezione{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.allegati{list-style:none;padding:0;margin:0 0 12px}.allegati li{padding:6px 0;border-bottom:1px solid var(--bordo)}
+form.inline{display:inline}.link-pericolo{background:none;border:0;color:#b42318;cursor:pointer;font:inherit;padding:0;text-decoration:underline}
+.riga-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.modello{background:#f8fafc;border:1px solid var(--bordo);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+tr.totale td{font-weight:700;background:#f8fafc}.solo-stampa{display:none}
+.sola-lettura .scrive{display:none!important}
+@media print{.top,.no-stampa,.flash{display:none!important}.solo-stampa{display:block}main{max-width:none;padding:0}body{background:#fff}table{font-size:11px}h2{break-after:avoid}}
+.btn.attivo{border-color:var(--blu);color:var(--blu);font-weight:600}
+.licenza{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--sfondo);border:1px solid var(--bordo);border-radius:8px;padding:14px;max-height:50vh;overflow:auto}
+.versione{color:#99a;font-size:12px;text-align:center;margin:30px 0 10px}

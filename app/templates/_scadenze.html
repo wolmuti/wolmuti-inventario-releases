@@ -1,0 +1,6 @@
+{% if righe %}<table><tr><th>Scadenza</th><th>Tipo</th><th>Dispositivo</th><th>Inv.</th><th>Fornitore</th><th>Assegnato a</th></tr>
+{% for s in righe %}<tr class="cliccabile" onclick="location='{{ url_for('dispositivo', id=s.d.id) }}'">
+<td class="nowrap"><span class="tag {{ 'scaduto' if s.giorni < 0 else ('urgente' if s.giorni <= 30 else 'presto') }}">{{ s.data|data_it }}</span>
+<small>{% if s.giorni < 0 %}scaduta da {{ -s.giorni }} gg{% elif s.giorni == 0 %}oggi{% else %}tra {{ s.giorni }} gg{% endif %}</small></td>
+<td>{{ s.tipo }}</td><td>{{ s.d.tipologia }} {{ s.d.marca_modello or '' }}</td><td>{{ s.d.inventario or '' }}</td><td>{{ s.d.fornitore or '' }}</td><td>{{ s.d.assegnatario or '' }}</td></tr>{% endfor %}</table>
+{% else %}<p class="vuoto">Nessuna scadenza nel periodo. 👍</p>{% endif %}

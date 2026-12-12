@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block titolo %}Impostazioni{% endblock %}{% block corpo %}
+<h1>Impostazioni</h1>
+<form method="post" enctype="multipart/form-data" class="card griglia">
+<h2 class="largo">Intestazione del verbale</h2>
+<label>Nome della società / ente<input name="ente" value="{{ v.ente }}" placeholder="Es. Rossi S.r.l."><small>Sostituisce "Ente/Società" in fondo al verbale e appare in alto nell'app</small></label>
+<label>Luogo (es. Milano)<input name="luogo" value="{{ v.luogo }}"></label>
+<label>Settore<input name="settore" value="{{ v.settore }}"></label>
+<label>Unità<input name="unita" value="{{ v.unita }}"></label>
+<label>Il Consegnatario (nome stampato sotto la firma)<input name="consegnatario" value="{{ v.consegnatario }}"></label>
+<label>Testo al posto del logo (se non carichi un'immagine)<input name="logo_testo" value="{{ v.logo_testo }}"></label>
+<label class="largo">Logo (PNG o JPG)<input type="file" name="logo" accept=".png,.jpg,.jpeg">
+{% if logo %}<span><img src="{{ url_for('mostra_logo') }}" class="anteprima-logo"> <label class="inline"><input type="checkbox" name="rimuovi_logo" value="1"> rimuovi logo</label></span>{% endif %}</label>
+<h2 class="largo">Avvisi e etichette</h2>
+<label>Avvisa delle scadenze con quanti giorni di anticipo<input type="number" min="0" name="giorni_preavviso" value="{{ v.giorni_preavviso }}"></label>
+<label>Indirizzo dell'app per i QR code<input name="indirizzo_app" value="{{ v.indirizzo_app }}" placeholder="{{ url_attuale }}">
+<small>L'indirizzo con cui colleghi e telefoni raggiungono l'app, es. http://192.168.1.10:8080. Se vuoto si usa {{ url_attuale }}</small></label>
+<h2 class="largo">Modelli dei verbali</h2>
+<p class="largo">I verbali vengono generati da file .odt. Puoi scaricare il modello, modificarlo con LibreOffice (testi, impaginazione, caratteri) e ricaricarlo.
+Lascia intatti i segnaposto tra doppie graffe, come <code>{{ '{{NOME}}' }}</code>, <code>{{ '{{DATA}}' }}</code>, <code>{{ '{{NOTE}}' }}</code> e la riga della tabella con <code>{{ '{{TIPOLOGIA}}' }}</code>, che viene ripetuta per ogni dispositivo.</p>
+{% for t in ['consegna', 'restituzione'] %}
+<div class="modello"><b>Verbale di {{ t }}</b>: {{ 'personalizzato' if personalizzati[t] else 'predefinito' }} · <a href="{{ url_for('scarica_modello', tipo=t) }}">scarica</a>
+<label>Carica nuovo modello<input type="file" name="modello_{{ t }}" accept=".odt"></label>
+{% if personalizzati[t] %}<label class="inline"><input type="checkbox" name="ripristina_{{ t }}" value="1"> torna al modello predefinito</label>{% endif %}</div>
+{% endfor %}
+<div class="largo bottoni"><button class="btn primario">Salva impostazioni</button></div>
+</form>
+<div class="card">
+<h2>Dati e backup</h2>
+<p>I dati sono nella cartella <code>{{ data_dir }}</code>. <a class="btn" href="{{ url_for('backup') }}">Scarica backup completo (.zip)</a><br><small>Contiene database, verbali firmati, logo e modelli. Per ripristinare: ferma l'app e scompatta lo zip nella cartella dei dati.</small></p>
+<p>Generazione PDF: {% if pdf_ok %}✅ disponibile (LibreOffice trovato){% else %}⚠️ non disponibile, installa LibreOffice per abilitarla{% endif %}</p>
+</div>
+{% endblock %}

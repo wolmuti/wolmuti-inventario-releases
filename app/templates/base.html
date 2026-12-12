@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block titolo %}Inventario{% endblock %} · Inventario Interno</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="{{ 'sola-lettura' if utente and not puo_scrivere }}">
+<header class="top">
+  <a class="brand" href="/">📦 Inventario <small>{{ nome_ente }}</small></a>
+  <nav>
+    <a href="{{ url_for('home') }}" class="btn {{ 'attivo' if request.endpoint == 'home' }}">🏠 Home page</a>
+    {% if puo_scrivere %}<a href="{{ url_for('movimento', tipo='consegna') }}" class="btn primario">+ Nuova consegna</a>
+    <a href="{{ url_for('movimento', tipo='restituzione') }}">Restituzione</a>{% endif %}
+    <a href="{{ url_for('dispositivi') }}">Dispositivi</a>
+    <a href="{{ url_for('dipendenti') }}">Dipendenti</a>
+    <a href="{{ url_for('gruppi') }}">Gruppi</a>
+    <a href="{{ url_for('verbali') }}">Verbali</a>
+    <a href="{{ url_for('report') }}">Report</a>
+    <a href="{{ url_for('pagina_scadenze') }}">Scadenze{% if n_scadenze %} <span class="badge">{{ n_scadenze }}</span>{% endif %}</a>
+    {% if utente %}<details class="menu-utente"><summary>👤 {{ utente.nome or utente.username }}</summary><div>
+      <small>{{ RUOLI[utente.ruolo] }}</small>
+      <a href="{{ url_for('profilo') }}">Cambia password</a>
+      {% if e_admin %}<a href="{{ url_for('utenti') }}">Utenti</a><a href="{{ url_for('registro') }}">Registro attività</a><a href="{{ url_for('impostazioni') }}">Impostazioni</a>{% endif %}
+      <a href="{{ url_for('logout') }}">Esci</a></div></details>{% endif %}
+  </nav>
+</header>
+<main>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+{% block corpo %}{% endblock %}
+<p class="versione">Inventario Interno {{ VERSIONE }} · software gratuito</p>
+</main>
+<script>
+document.querySelectorAll('[data-filtro]').forEach(inp => inp.addEventListener('input', () => {
+  const t = inp.value.toLowerCase();
+  document.querySelectorAll(inp.dataset.filtro).forEach(r => r.style.display = r.textContent.toLowerCase().includes(t) ? '' : 'none');
+}));
+if (document.body.classList.contains('sola-lettura'))
+  document.querySelectorAll('form[method=post]:not([data-sempre]) :is(input,select,textarea,button)').forEach(e => e.disabled = true);
+document.querySelectorAll('form[data-conferma]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.conferma)) e.preventDefault(); }));
+</script>
+</body></html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Inventario Interno – Istruzioni per Windows</title>
+<style>
+body{font:15px/1.55 "Segoe UI",Arial,sans-serif;color:#1d2430;max-width:860px;margin:30px auto;padding:0 24px}
+h1{font-size:26px;margin-bottom:4px}h2{font-size:19px;margin-top:30px;border-bottom:2px solid #1f5fa8;padding-bottom:4px}
+h3{font-size:16px;margin-bottom:4px}code,kbd{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:14px}
+.box{background:#f0f6ff;border-left:4px solid #1f5fa8;padding:10px 14px;margin:14px 0}.att{background:#fff6e0;border-left-color:#d48806}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #d9dee5;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef2f7}
+li{margin:4px 0}.sotto{color:#667}
+@media print{body{margin:0;max-width:none}h2{break-after:avoid}.box{break-inside:avoid}}
+</style></head><body>
+<h1>Inventario Interno</h1>
+<p class="sotto">Istruzioni per installarlo su un PC Windows e usarlo dagli altri PC della stessa rete</p>
+
+<div class="box"><b>In breve.</b> Installi il programma su <b>un solo PC</b> (che chiameremo <i>PC server</i>) e lo lasci acceso.
+Tutti gli altri aprono il browser (Chrome, Edge, Firefox) all'indirizzo <code>http://IP-DEL-PC-SERVER:8080</code>.
+Sugli altri PC non serve installare nulla.</div>
+
+<h2>1. Requisiti</h2>
+<ul>
+<li>Windows 10 o 11 a 64 bit (va bene anche Windows Server 2016 o successivo).</li>
+<li>Un account con permessi di <b>amministratore</b> per l'installazione.</li>
+<li>Non serve internet: Python 3.12 (versione ufficiale) è già incluso nell'installer.</li>
+<li>Facoltativo ma consigliato: <b>LibreOffice</b> (gratuito, <code>libreoffice.org</code>) per creare i verbali in PDF. Senza LibreOffice si possono comunque scaricare in formato ODT.</li>
+</ul>
+
+<h2>2. Installazione</h2>
+<ol>
+<li>Copia <code>InventarioInterno-Setup-3.0.exe</code> sul PC server e fai doppio clic.</li>
+<li>Se compare <b>"Windows ha protetto il PC"</b> (SmartScreen), clicca <i>Ulteriori informazioni</i> → <i>Esegui comunque</i>. Succede perché l'installer non ha una firma digitale commerciale.</li>
+<li>Conferma la richiesta di permessi di amministratore.</li>
+<li>Scegli la <b>cartella di installazione</b> (consigliata <code>C:\InventarioInterno</code>).</li>
+<li>Nella pagina <b>Opzioni di rete e avvio</b> lascia i valori proposti:
+  <ul><li>Porta <code>8080</code> (cambiala solo se è già usata da un altro programma).</li>
+  <li><i>Avvia automaticamente all'accensione del PC</i>: il programma parte da solo, anche senza accedere a Windows.</li>
+  <li><i>Consenti l'accesso dagli altri PC</i>: apre la porta nel Firewall di Windows.</li></ul></li>
+<li>Segui la barra di avanzamento. Al termine l'ultima pagina mostra i due indirizzi: quello per questo PC e quello per gli altri PC. <b>Annota quello per gli altri PC.</b></li>
+<li>Lascia spuntato "Apri Inventario Interno nel browser" e clicca Fine.</li>
+</ol>
+
+<h3>Cosa installa e dove</h3>
+<table>
+<tr><th>Cartella</th><th>Contenuto</th></tr>
+<tr><td><code>app\</code></td><td>il programma</td></tr>
+<tr><td><code>python\</code></td><td>una copia privata di Python 3.12 con le librerie. Non interferisce con altri Python installati.</td></tr>
+<tr><td><code>dati\</code></td><td><b>tutti i tuoi dati</b>: database, verbali firmati, logo, modelli, log</td></tr>
+<tr><td><code>strumenti\</code></td><td>comandi per avviare e fermare il server</td></tr>
+</table>
+<p>Il server gira in background come attività pianificata di Windows chiamata <b>"Inventario Interno"</b>, si riavvia da solo se si blocca e parte all'accensione del PC.</p>
+
+<h2>3. Primo accesso</h2>
+<ol>
+<li>Sul PC server apri <b>Inventario Interno</b> (icona sul desktop, oppure <code>http://localhost:8080</code>).</li>
+<li>Crea l'<b>utente amministratore</b> (nome utente e password di almeno 8 caratteri).</li>
+<li>Vai in 👤 → <b>Impostazioni</b> e inserisci il nome della società, il logo e il luogo.</li>
+<li>Sempre in Impostazioni, nel campo <b>"Indirizzo dell'app per i QR code"</b> scrivi l'indirizzo per gli altri PC, per esempio <code>http://192.168.1.10:8080</code>. Così i QR delle etichette funzionano anche dai telefoni.</li>
+<li>In 👤 → <b>Utenti</b> crea un utente per ogni collega, con il ruolo adatto.</li>
+</ol>
+
+<h2>4. Usarlo dagli altri PC della rete</h2>
+<h3>Trovare l'indirizzo del PC server</h3>
+<p>Sul PC server: menu Start → <b>Inventario Interno → Indirizzo di rete</b>. Compare l'indirizzo da usare, per esempio <code>http://192.168.1.10:8080</code>.</p>
+<p>In alternativa: <kbd>Win</kbd>+<kbd>R</kbd>, scrivi <code>cmd</code>, Invio, poi <code>ipconfig</code>. Il numero accanto a "Indirizzo IPv4" è l'IP.</p>
+<h3>Sugli altri PC</h3>
+<ol>
+<li>Apri il browser e scrivi l'indirizzo, per esempio <code>http://192.168.1.10:8080</code>.</li>
+<li>Entra con il tuo nome utente e la tua password.</li>
+<li>Consiglio: aggiungi la pagina ai <b>Preferiti</b>, oppure crea un collegamento sul desktop trascinando il lucchetto o l'icona a sinistra dell'indirizzo.</li>
+</ol>
+<p>Funziona anche da tablet e telefoni collegati al Wi-Fi dell'ufficio.</p>
+
+<h3>Se dagli altri PC non si apre</h3>
+<table>
+<tr><th>Controllo</th><th>Cosa fare</th></tr>
+<tr><td>Su questo PC <code>http://localhost:8080</code> funziona?</td><td>Se non funziona: menu Start → Inventario Interno → <b>Riavvia server</b>, attendi 10 secondi e riprova. Se ancora non va, guarda i file <code>dati\log\server.log</code> e <code>dati\log\installazione.log</code>.</td></tr>
+<tr><td>La rete del PC server è <b>pubblica</b>?</td><td>La regola del firewall vale solo per le reti private e aziendali. Impostazioni → Rete e Internet → (Ethernet o Wi-Fi) → proprietà → Tipo di profilo di rete: <b>Privata</b>.</td></tr>
+<tr><td>C'è un antivirus con firewall proprio (Kaspersky, ESET, Norton…)?</td><td>Consenti nel suo firewall le connessioni in ingresso sulla porta TCP 8080.</td></tr>
+<tr><td>I PC sono sulla stessa rete?</td><td>Il PC che si collega deve essere nella stessa rete o VPN. Le reti Wi-Fi ospiti di solito sono isolate.</td></tr>
+<tr><td>Hai scritto <code>http://</code> e non <code>https://</code>?</td><td>Il programma usa <code>http</code>. Alcuni browser aggiungono https da soli: scrivi l'indirizzo completo.</td></tr>
+<tr><td>Regola firewall da creare a mano</td><td>Apri PowerShell come amministratore e scrivi:<br><code>New-NetFirewallRule -DisplayName "Inventario Interno" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Domain,Private</code></td></tr>
+</table>
+
+<div class="box att"><b>Consigli importanti per il PC server</b>
+<ul>
+<li><b>Indirizzo IP fisso.</b> Se l'IP cambia, gli altri PC non trovano più il programma. Chiedi a chi gestisce la rete di fare una <i>prenotazione DHCP</i> sul router per questo PC, oppure imposta un IP statico.</li>
+<li><b>Niente sospensione.</b> Impostazioni → Sistema → Alimentazione → Sospensione: <i>Mai</i>, quando è collegato alla corrente.</li>
+<li><b>Riavvii automatici di Windows Update.</b> Il programma riparte da solo dopo il riavvio, anche senza accedere a Windows.</li>
+<li><b>Non pubblicarlo su internet</b> (niente apertura porte sul router). Per accedere da fuori ufficio usa la VPN aziendale.</li>
+</ul></div>
+
+<h2>5. Comandi utili (menu Start → Inventario Interno)</h2>
+<table>
+<tr><td><b>Apri Inventario Interno</b></td><td>apre il programma nel browser</td></tr>
+<tr><td><b>Avvia / Ferma / Riavvia server</b></td><td>controlla il server (chiede i permessi di amministratore)</td></tr>
+<tr><td><b>Reimposta password</b></td><td>reimposta la password di un utente direttamente dal PC server</td></tr>
+<tr><td><b>Indirizzo di rete</b></td><td>mostra l'indirizzo da dare ai colleghi</td></tr>
+<tr><td><b>Cartella dati</b></td><td>apre la cartella con database, verbali firmati e log</td></tr>
+<tr><td><b>Disinstalla</b></td><td>rimuove il programma e ti chiede se tenere i dati</td></tr>
+</table>
+<p>Per cambiare la porta dopo l'installazione: reinstalla scegliendo la nuova porta (i dati restano), oppure modifica <code>avvio.cfg</code> nella cartella di installazione e usa Riavvia server. In questo caso aggiorna a mano anche la regola del firewall.</p>
+
+<h2>6. Backup</h2>
+<ul>
+<li>Da 👤 → Impostazioni → <b>Scarica backup completo</b>: un file .zip con database, verbali firmati, logo e modelli. Conservalo su un altro disco, sul NAS o nel cloud aziendale.</li>
+<li>In alternativa includi la cartella <code>dati\</code> nel backup automatico del PC.</li>
+<li><b>Per ripristinare:</b> Ferma server, svuota <code>dati\</code>, scompatta lì dentro il contenuto dello zip, poi Avvia server.</li>
+</ul>
+
+<h2>7. Aggiornare a una nuova versione</h2>
+<p>Lancia il nuovo installer e scegli la <b>stessa cartella</b>. Il server viene fermato, il programma sostituito e riavviato. La cartella <code>dati\</code> non viene toccata e il database si aggiorna da solo al primo avvio. Prima di aggiornare conviene comunque scaricare un backup.</p>
+
+<h2>8. Disinstallare</h2>
+<p>Menu Start → Inventario Interno → Disinstalla, oppure Impostazioni di Windows → App. Il programma rimuove avvio automatico e regola del firewall, poi chiede se eliminare anche i dati. Rispondendo <b>No</b> la cartella <code>dati\</code> resta dov'è.</p>
+
+<h2>9. Domande frequenti</h2>
+<h3>Ho dimenticato la password</h3>
+<p>Un altro amministratore può reimpostarla da 👤 → Utenti. Se l'unico amministratore ha dimenticato la password: sul PC server menu Start → Inventario Interno → <b>Reimposta password</b> (va lanciato con un utente che può scrivere nella cartella di installazione: tasto destro → Esegui come amministratore).</p>
+<h3>Il PDF non viene creato</h3>
+<p>Installa LibreOffice sul PC server, poi usa Riavvia server. Nel frattempo puoi scaricare l'ODT e usare File → Esporta come PDF.</p>
+<h3>Posso installarlo su un NAS invece che su un PC?</h3>
+<p>Sì, con Docker: vedi il file <code>README.md</code> del pacchetto sorgente. Su NAS non serve questo installer.</p>
+</body></html>

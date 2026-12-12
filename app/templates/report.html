@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block titolo %}Report{% endblock %}{% block corpo %}
+<div class="intestazione"><h1>Report per {{ etichetta|lower }}</h1>
+<div class="no-stampa"><a class="btn primario" href="{{ url_for('report_xlsx', per=per, dismessi='1' if dismessi else '') }}">⬇ Scarica Excel</a> <button class="btn" onclick="print()">🖨 Stampa</button></div></div>
+<form class="filtri no-stampa"><select name="per" onchange="this.form.submit()">{% for k, (l, _) in raggruppamenti.items() %}<option value="{{ k }}" {% if k == per %}selected{% endif %}>Raggruppa per {{ l|lower }}</option>{% endfor %}</select>
+<label class="inline"><input type="checkbox" name="dismessi" value="1" {% if dismessi %}checked{% endif %} onchange="this.form.submit()"> includi dismessi</label></form>
+<p class="solo-stampa">{{ nome_ente }} · generato il {{ adesso.strftime('%d/%m/%Y %H:%M') }}</p>
+<h2>Riepilogo</h2>
+<table><tr><th>{{ etichetta }}</th><th>Totale</th>{% for s, l in STATI.items() %}<th>{{ l }}</th>{% endfor %}</tr>
+{% for nome, lista in gruppi.items() %}<tr><td><a href="#g{{ loop.index }}">{{ nome }}</a></td><td><b>{{ lista|length }}</b></td>{% for s in STATI %}<td>{{ lista|selectattr('stato', 'equalto', s)|list|length or '' }}</td>{% endfor %}</tr>{% endfor %}
+<tr class="totale"><td>Totale</td><td>{{ gruppi.values()|map('length')|sum }}</td>{% for s in STATI %}<td></td>{% endfor %}</tr></table>
+{% for nome, lista in gruppi.items() %}
+<h2 id="g{{ loop.index }}">{{ nome }} <small>({{ lista|length }})</small></h2>
+<table><tr><th>Tipologia</th><th>Marca e modello</th><th>Inv.</th><th>Seriale</th><th>Stato</th><th>Assegnato a</th>{% if per != 'sede' %}<th>Sede</th>{% endif %}{% if per != 'fornitore' %}<th>Fornitore</th>{% endif %}</tr>
+{% for r in lista %}<tr><td>{{ r.tipologia }}</td><td>{{ r.marca_modello or '' }}</td><td>{{ r.inventario or '' }}</td><td>{{ r.seriale or '' }}</td><td>{{ STATI[r.stato] }}</td><td>{{ r.assegnatario or '' }}</td>
+{% if per != 'sede' %}<td>{{ r.sede or '' }}</td>{% endif %}{% if per != 'fornitore' %}<td>{{ r.fornitore or '' }}</td>{% endif %}</tr>{% endfor %}</table>
+{% else %}<p class="vuoto">Nessun dispositivo.</p>{% endfor %}
+{% endblock %}

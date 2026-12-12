@@ -1,0 +1,34 @@
+INVENTARIO INTERNO - LICENZA D'USO GRATUITA E INFORMATIVA
+
+Autore e titolare: [TITOLARE] - [EMAIL] - [SITO]
+
+1. LICENZA
+Il programma è gratuito. Puoi installarlo e usarlo su qualsiasi numero di computer,
+anche per scopi professionali, in aziende ed enti pubblici, senza pagare nulla.
+Puoi copiarlo e distribuirlo gratuitamente, purché senza modifiche e insieme a questa licenza.
+Non puoi venderlo né presentarlo come opera tua.
+
+2. NESSUNA GARANZIA
+Il programma è fornito "così com'è", senza garanzie di alcun tipo. L'autore non risponde di
+danni, perdite di dati o interruzioni di servizio derivanti dal suo uso. Esegui backup regolari
+(menu Impostazioni > Backup).
+
+3. I TUOI DATI RESTANO TUOI
+Dispositivi, dipendenti, verbali e ogni altro dato inserito restano solo sul computer o sul
+server in cui il programma è installato. Non vengono mai inviati all'autore né a terzi.
+
+4. CONTEGGIO ANONIMO DELLE INSTALLAZIONI
+Per sapere quante copie sono in uso e su quali sistemi, dopo l'accettazione di questa licenza
+e a ogni nuova versione il programma invia una sola volta a [SITO] queste informazioni:
+  - nome e versione del programma;
+  - tipo di evento (installazione o aggiornamento);
+  - sistema operativo (Windows, macOS, Linux), sua versione e architettura;
+  - modalità di installazione (installer Windows, Docker, script).
+Non viene inviato alcun codice identificativo del computer, nome utente, nome dell'ente,
+né alcun dato dell'inventario. Il server ricava dall'indirizzo IP soltanto il paese di
+provenienza e non conserva l'indirizzo IP. I dati sono usati solo in forma aggregata
+(per esempio "120 installazioni su Windows in Italia") e non permettono di identificare
+persone, enti o computer. L'informativa completa è su [SITO]/privacy.php
+
+Accettando confermi di aver letto la licenza e l'informativa. Se non le accetti,
+non installare o non usare il programma.

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% block titolo %}Dispositivo{% endblock %}{% block corpo %}
+<div class="intestazione"><h1>{{ 'Dispositivo' if id else 'Nuovo dispositivo' }}{% if id and riga.inventario %} · {{ riga.inventario }}{% endif %}</h1>
+{% if id %}<div>{% if riga.stato == 'assegnato' %}<span class="tag assegnato">Assegnato</span>{% else %}<span class="tag {{ riga.stato }}">{{ STATI[riga.stato] }}</span>{% endif %}
+<a class="btn" target="_blank" href="{{ url_for('etichette', ids=id) }}">🏷 Etichetta QR</a></div>{% endif %}</div>
+<form method="post" class="card griglia">
+<label>Tipologia (categoria) *<input name="tipologia" list="l-categorie" required value="{{ riga.tipologia if riga else '' }}" autofocus autocomplete="off"></label>
+<datalist id="l-categorie">{% for t in categorie %}<option value="{{ t }}">{% endfor %}</datalist>
+<datalist id="l-fornitori">{% for t in fornitori %}<option value="{{ t }}">{% endfor %}</datalist>
+<datalist id="l-sedi">{% for t in sedi %}<option value="{{ t }}">{% endfor %}</datalist>
+<label>Marca e modello<input name="marca_modello" value="{{ riga.marca_modello or '' if riga else '' }}"></label>
+<label>N. inventario<input name="inventario" value="{{ riga.inventario or '' if riga else '' }}"></label>
+<label>Numero seriale<input name="seriale" value="{{ riga.seriale or '' if riga else '' }}"></label>
+<label>Fornitore<input name="fornitore" list="l-fornitori" autocomplete="off" value="{{ riga.fornitore or '' if riga else '' }}"></label>
+<label>Fattura<input name="fattura" value="{{ riga.fattura or '' if riga else '' }}"></label>
+<label>Sede / ubicazione<input name="sede" list="l-sedi" autocomplete="off" value="{{ riga.sede or '' if riga else '' }}"></label>
+<label>Acquisizione<select name="acquisizione">{% for k, l in ACQUISIZIONE.items() %}<option value="{{ k }}" {% if riga and riga.acquisizione == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+<label>Scadenza garanzia<input type="date" name="garanzia_scadenza" value="{{ riga.garanzia_scadenza or '' if riga else '' }}"></label>
+<label>Scadenza noleggio / leasing<input type="date" name="noleggio_scadenza" value="{{ riga.noleggio_scadenza or '' if riga else '' }}"></label>
+<label>Data acquisto<input type="date" name="data_acquisto" value="{{ riga.data_acquisto or '' if riga else '' }}"></label>
+{% if id %}<label>Stato
+{% if riga.stato == 'assegnato' %}<input disabled value="Assegnato (cambia con una restituzione)">
+{% else %}<select name="stato">{% for k in ['magazzino','guasto','dismesso'] %}<option value="{{ k }}" {% if riga.stato == k %}selected{% endif %}>{{ STATI[k] }}</option>{% endfor %}</select>{% endif %}</label>{% endif %}
+<p class="largo suggerimento">Scegli dall'elenco o scrivi un nome nuovo: categorie, fornitori e sedi nuovi vengono aggiunti da soli ai <a href="{{ url_for('gruppi') }}">Gruppi</a>.</p>
+<label class="largo">Note<textarea name="note" rows="2">{{ riga.note or '' if riga else '' }}</textarea></label>
+<div class="largo bottoni"><button class="btn primario">Salva</button>{% if not id %} <button class="btn" name="altro" value="1">Salva e aggiungi un altro</button>{% endif %}
+<a class="btn" href="{{ url_for('dispositivi') }}">Annulla</a></div>
+</form>
+{% if id %}
+<h2>Storico</h2>
+{% if storico %}<table><tr><th>Verbale</th><th>Tipo</th><th>Data</th><th>Dipendente</th></tr>
+{% for v in storico %}<tr><td><a href="{{ url_for('verbale', id=v.id) }}">{{ v.numero }}</a></td><td><span class="tag {{ v.tipo }}">{{ v.tipo }}</span></td><td>{{ v.data|data_it }}</td><td>{{ v.nome }}</td></tr>{% endfor %}</table>
+{% else %}<p class="vuoto">Nessun movimento.</p>{% endif %}
+<form method="post" action="{{ url_for('elimina_dispositivo', id=id) }}" data-conferma="Eliminare definitivamente il dispositivo?"><button class="btn pericolo">Elimina dispositivo</button></form>
+{% endif %}
+{% endblock %}

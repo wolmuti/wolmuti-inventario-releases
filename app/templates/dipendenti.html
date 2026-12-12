@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block titolo %}Dipendenti{% endblock %}{% block corpo %}
+<div class="intestazione"><h1>Dipendenti</h1><a class="btn primario scrive" href="{{ url_for('dipendente') }}">+ Nuovo</a></div>
+<form class="filtri"><input class="filtro" data-filtro="tr.riga" placeholder="Filtra…">
+<select name="reparto" onchange="this.form.submit()"><option value="">Tutti i reparti</option>{% for n in reparti %}<option {% if reparto == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></form>
+<table><tr><th>Nome</th><th>Reparto</th><th>Email</th><th>Dispositivi in uso</th></tr>
+{% for r in righe %}<tr class="riga cliccabile {% if not r.attivo %}spento{% endif %}" onclick="location='{{ url_for('dipendente', id=r.id) }}'">
+<td>{{ r.nome }}{% if not r.attivo %} (non attivo){% endif %}</td><td>{% if r.reparto %}<a href="{{ url_for('dipendenti', reparto=r.reparto) }}" onclick="event.stopPropagation()">{{ r.reparto }}</a>{% endif %}</td><td>{{ r.email or '' }}</td><td>{{ r.n }}</td></tr>
+{% else %}<tr><td colspan="4" class="vuoto">Nessun dipendente.</td></tr>{% endfor %}</table>
+{% endblock %}

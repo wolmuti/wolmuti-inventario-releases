@@ -1,0 +1,11 @@
+Options -Indexes
+AddDefaultCharset UTF-8
+# file di configurazione non leggibili dal browser (vengono comunque eseguiti come PHP)
+<FilesMatch "^(config|catalogo)\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+<IfModule mod_mime.c>
+  AddType application/octet-stream .exe
+</IfModule>

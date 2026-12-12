@@ -1,0 +1,28 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Etichette QR</title>
+<style>
+@page { size: {{ 'A4' if f.col > 1 else '%smm %smm'|format(f.w, f.h) }}; margin: 0; }
+* { box-sizing: border-box; } body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000; }
+.comandi { padding: 12px 16px; background: #f5f7fa; border-bottom: 1px solid #ccc; font-size: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.comandi button { padding: 6px 14px; font-size: 14px; }
+.foglio { padding: {{ f.mt }}mm 0 0 {{ f.ml }}mm; display: grid; grid-template-columns: repeat({{ f.col }}, {{ f.w }}mm); column-gap: {{ f.gap }}mm; }
+.et { width: {{ f.w }}mm; height: {{ f.h }}mm; padding: 2.5mm; display: flex; gap: 2.5mm; align-items: center; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }
+.et svg { width: {{ [f.h - 6, 30]|min }}mm; height: {{ [f.h - 6, 30]|min }}mm; flex: none; }
+.testo { font-size: 8pt; line-height: 1.25; overflow: hidden; } .testo .ente { font-size: 6.5pt; color: #333; text-transform: uppercase; }
+.testo .inv { font-size: 12pt; font-weight: bold; margin: 1mm 0; } .testo .ser { font-size: 7pt; }
+@media screen { .et { outline: 1px dashed #bbb; } body { background: #e9ecf0; } .foglio { background: #fff; width: 210mm; min-height: 297mm; margin: 12px auto; } }
+@media print { .comandi { display: none; } {% if f.col == 1 %}.foglio { padding: 0; } .et { page-break-after: always; }{% endif %} }
+</style></head><body>
+<form class="comandi">
+{% for i in ids %}<input type="hidden" name="ids" value="{{ i }}">{% endfor %}
+<b>{{ etich|length }} etichette</b>
+<label>Formato <select name="formato" onchange="this.form.submit()">{% for k, x in formati.items() %}<option value="{{ k }}" {% if k == formato %}selected{% endif %}>{{ x.nome }}</option>{% endfor %}</select></label>
+{% if f.col > 1 %}<label>Salta le prime <input type="number" name="salta" value="{{ salta }}" min="0" style="width:50px" onchange="this.form.submit()"> etichette (foglio già usato)</label>{% endif %}
+<button type="button" onclick="print()">🖨 Stampa</button>
+<small>Nella finestra di stampa imposta scala 100% e margini "nessuno".</small>
+</form>
+<div class="foglio">
+{% if f.col > 1 %}{% for _ in range(salta) %}<div class="et"></div>{% endfor %}{% endif %}
+{% for e in etich %}<div class="et">{{ e.qr|safe }}<div class="testo"><div class="ente">{{ nome_ente }}</div>
+<div class="inv">{{ e.d.inventario or ('ID ' ~ e.d.id) }}</div><div>{{ e.d.tipologia }}</div><div>{{ e.d.marca_modello or '' }}</div>
+{% if e.d.seriale %}<div class="ser">S/N {{ e.d.seriale }}</div>{% endif %}</div></div>{% endfor %}
+</div></body></html>

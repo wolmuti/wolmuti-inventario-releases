@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block titolo %}Verbali{% endblock %}{% block corpo %}
+<h1>Verbali</h1>
+<form class="filtri"><input class="filtro" data-filtro="tr.riga" placeholder="Filtra per numero, nome, data…">
+<select name="firmati" onchange="this.form.submit()"><option value="">Tutti</option><option value="no" {% if filtro == 'no' %}selected{% endif %}>Senza copia firmata</option><option value="si" {% if filtro == 'si' %}selected{% endif %}>Con copia firmata</option></select></form>
+<table><tr><th>N.</th><th>Tipo</th><th>Data</th><th>Dipendente</th><th>Dispositivi</th><th>Firmato</th><th></th></tr>
+{% for v in righe %}<tr class="riga"><td><a href="{{ url_for('verbale', id=v.id) }}">{{ v.numero }}</a></td><td><span class="tag {{ v.tipo }}">{{ v.tipo }}</span></td>
+<td>{{ v.data|data_it }}</td><td>{{ v.nome }}</td><td>{{ v.n }}</td><td>{{ "✅" if v.firmati else "—" }}</td><td><a href="{{ url_for('verbale_odt', id=v.id) }}">ODT</a> · <a href="{{ url_for('verbale_pdf', id=v.id) }}">PDF</a></td></tr>
+{% else %}<tr><td colspan="7" class="vuoto">Nessun verbale.</td></tr>{% endfor %}</table>
+{% endblock %}

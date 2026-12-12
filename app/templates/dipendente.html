@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block titolo %}Dipendente{% endblock %}{% block corpo %}
+<h1>{{ riga.nome if riga else 'Nuovo dipendente' }}</h1>
+<form method="post" class="card griglia">
+<label>Nome e cognome *<input name="nome" required value="{{ riga.nome if riga else '' }}" {% if not riga %}autofocus{% endif %}></label>
+<label>Reparto / ufficio<input name="reparto" list="l-reparti" autocomplete="off" value="{{ riga.reparto or '' if riga else '' }}"></label>
+<datalist id="l-reparti">{% for t in reparti %}<option value="{{ t }}">{% endfor %}</datalist>
+<label>Email<input type="email" name="email" value="{{ riga.email or '' if riga else '' }}"></label>
+{% if riga %}<label>Stato<select name="attivo"><option value="1">Attivo</option><option value="0" {% if not riga.attivo %}selected{% endif %}>Non più in servizio</option></select></label>{% endif %}
+<label class="largo">Note<textarea name="note" rows="2">{{ riga.note or '' if riga else '' }}</textarea></label>
+<div class="largo bottoni"><button class="btn primario">Salva</button> <a class="btn" href="{{ url_for('dipendenti') }}">Indietro</a></div>
+</form>
+{% if id %}
+<div class="intestazione"><h2>Dispositivi in uso</h2>
+<div class="scrive"><a class="btn primario" href="{{ url_for('movimento', tipo='consegna', dipendente_id=id) }}">Consegna</a>
+{% if assegnati %}<a class="btn" href="{{ url_for('movimento', tipo='restituzione', dipendente_id=id) }}">Restituzione</a>{% endif %}</div></div>
+{% if assegnati %}<table><tr><th>Tipologia</th><th>Marca e modello</th><th>Inv.</th><th>Seriale</th></tr>
+{% for r in assegnati %}<tr><td><a href="{{ url_for('dispositivo', id=r.id) }}">{{ r.tipologia }}</a></td><td>{{ r.marca_modello or '' }}</td><td>{{ r.inventario or '' }}</td><td>{{ r.seriale or '' }}</td></tr>{% endfor %}</table>
+{% else %}<p class="vuoto">Nessun dispositivo assegnato.</p>{% endif %}
+<h2>Verbali</h2>
+{% if verbali %}<table><tr><th>N.</th><th>Tipo</th><th>Data</th></tr>
+{% for v in verbali %}<tr><td><a href="{{ url_for('verbale', id=v.id) }}">{{ v.numero }}</a></td><td><span class="tag {{ v.tipo }}">{{ v.tipo }}</span></td><td>{{ v.data|data_it }}</td></tr>{% endfor %}</table>
+{% else %}<p class="vuoto">Nessun verbale.</p>{% endif %}
+{% endif %}
+{% endblock %}

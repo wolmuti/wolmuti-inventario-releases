@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block titolo %}Utenti{% endblock %}{% block corpo %}
+<div class="intestazione"><h1>Utenti</h1><a class="btn primario" href="{{ url_for('utente_scheda') }}">+ Nuovo utente</a></div>
+<table><tr><th>Nome utente</th><th>Nome</th><th>Ruolo</th><th>Ultimo accesso</th><th>Stato</th></tr>
+{% for r in righe %}<tr class="cliccabile {% if not r.attivo %}spento{% endif %}" onclick="location='{{ url_for('utente_scheda', id=r.id) }}'">
+<td>{{ r.username }}</td><td>{{ r.nome or '' }}</td><td>{{ RUOLI[r.ruolo] }}</td><td>{{ (r.ultimo_accesso or '')|replace('T', ' ') }}</td><td>{{ 'Attivo' if r.attivo else 'Disattivato' }}</td></tr>{% endfor %}</table>
+<div class="card legenda"><b>Ruoli</b><ul>{% for k, d in descrizioni.items() %}<li><b>{{ RUOLI[k] }}</b>: {{ d }}</li>{% endfor %}</ul></div>
+{% endblock %}

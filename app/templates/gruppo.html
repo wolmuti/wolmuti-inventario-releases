@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block titolo %}{{ cfg.singolare }}{% endblock %}{% block corpo %}
+<p><a href="{{ url_for('gruppi', tipo=tipo) }}">← {{ cfg.titolo }}</a></p>
+<h1>{{ riga.nome if riga else 'Nuovo: ' ~ cfg.singolare }}</h1>
+<form method="post" class="card griglia">
+<label>Nome *<input name="nome" required value="{{ riga.nome if riga else '' }}" {% if not riga %}autofocus{% endif %}></label>
+{% for c, l in cfg.campi %}<label>{{ l }}<input name="{{ c }}" value="{{ riga[c] or '' if riga else '' }}"></label>{% endfor %}
+<label class="largo">Note<textarea name="note" rows="2">{{ riga.note or '' if riga else '' }}</textarea></label>
+<div class="largo bottoni"><button class="btn primario">Salva</button></div>
+</form>
+{% if riga %}
+{% if tipo == 'reparto' %}
+<h2>Dipendenti ({{ persone|length }})</h2>
+{% if persone %}<table><tr><th>Nome</th><th>Email</th><th>Dispositivi in uso</th></tr>
+{% for p in persone %}<tr class="cliccabile" onclick="location='{{ url_for('dipendente', id=p.id) }}'"><td>{{ p.nome }}</td><td>{{ p.email or '' }}</td><td>{{ p.n }}</td></tr>{% endfor %}</table>
+{% else %}<p class="vuoto">Nessun dipendente in questo reparto.</p>{% endif %}
+{% endif %}
+<h2>Dispositivi{{ ' in uso nel reparto' if tipo == 'reparto' }} ({{ dispositivi|length }})</h2>
+{% if dispositivi %}<table><tr><th>Tipologia</th><th>Marca e modello</th><th>Inv.</th><th>Seriale</th><th>Stato</th></tr>
+{% for r in dispositivi %}<tr class="cliccabile" onclick="location='{{ url_for('dispositivo', id=r.id) }}'"><td>{{ r.tipologia }}</td><td>{{ r.marca_modello or '' }}</td><td>{{ r.inventario or '' }}</td><td>{{ r.seriale or '' }}</td>
+<td><span class="tag {{ r.stato }}">{{ STATI[r.stato] }}</span>{% if r.assegnatario %} · {{ r.assegnatario }}{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<p class="vuoto">Nessun dispositivo.</p>{% endif %}
+<form method="post" action="{{ url_for('elimina_gruppo', tipo=tipo, id=id) }}" data-conferma="Eliminare {{ riga.nome }}?"><button class="btn pericolo">Elimina</button></form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+SITO DEI SOFTWARE GRATUITI - COME METTERLO ONLINE (Shellrent o altro hosting PHP)
+
+Requisiti: hosting Linux con PHP 8.0 o superiore ed estensione pdo_sqlite (normalmente già attiva).
+Non serve MySQL: le statistiche stanno in un piccolo file SQLite nella cartella "dati".
+
+1. Apri config.php con un editor di testo e controlla:
+   - titolare ed email (compaiono su sito, privacy e licenze);
+   - password_statistiche: scegli una password lunga. Senza password la pagina statistiche resta chiusa.
+2. Con il File Manager del pannello Shellrent oppure via FTP (es. FileZilla) carica TUTTO il contenuto
+   di questa cartella nella cartella pubblica del sito (di solito "web", "httpdocs" o "public_html"),
+   compresi i file nascosti .htaccess.
+3. Attiva il certificato SSL gratuito (Let's Encrypt) dal pannello: l'indirizzo deve funzionare con https://
+4. Prove:
+   - https://TUODOMINIO/                  pagina dei programmi
+   - https://TUODOMINIO/statistiche/      statistiche (con la password di config.php)
+   - https://TUODOMINIO/dati/statistiche.sqlite  deve dare "Forbidden" (dati protetti)
+   - https://TUODOMINIO/config.php        deve dare "Forbidden"
+
+Aggiungere o aggiornare un programma
+- Carica i file da scaricare nella cartella "file".
+- Modifica catalogo.php (nome, versione, descrizione, file per Windows/Mac/Linux/Docker).
+- Un pulsante compare solo se il file indicato esiste davvero nella cartella "file".
+
+Backup delle statistiche: scarica ogni tanto il file dati/statistiche.sqlite via FTP,
+oppure usa "Scarica CSV" nella pagina statistiche.
+
+Paese dall'IP: database gratuito DB-IP Lite (cartella geo, licenza CC BY 4.0, link a db-ip.com nel piè di pagina).
+Il file geo/dbip-country.mmdb non è nel repository: prima di caricare il sito scaricalo con
+geo/scarica_database.sh (oppure dal pacchetto npm @ip-location-db/dbip-country-mmdb).
+Lo stesso comando serve ad aggiornarlo ogni tanto. Senza il file il paese risulta sconosciuto.

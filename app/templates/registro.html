@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block titolo %}Registro attività{% endblock %}{% block corpo %}
+<div class="intestazione"><h1>Registro attività</h1><a class="btn" href="{{ url_for('esporta_registro') }}">Esporta CSV completo</a></div>
+<form class="filtri"><input name="q" value="{{ q }}" placeholder="Cerca nell'azione o nel dettaglio…">
+<select name="utente" onchange="this.form.submit()"><option value="">Tutti gli utenti</option>{% for n in nomi %}<option {% if n == chi %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+<button class="btn">Cerca</button></form>
+<table><tr><th>Quando</th><th>Utente</th><th>Azione</th><th>Dettaglio</th><th>IP</th></tr>
+{% for r in righe %}<tr><td class="nowrap">{{ r.quando[:10]|data_it }} {{ r.quando[11:16] }}</td><td>{{ r.utente or '' }}</td><td>{{ r.azione }}</td><td>{{ r.dettaglio or '' }}</td><td><small>{{ r.ip or '' }}</small></td></tr>
+{% else %}<tr><td colspan="5" class="vuoto">Nessuna attività.</td></tr>{% endfor %}</table>
+<p class="vuoto">Sono mostrate le ultime 1000 righe. L'esportazione CSV contiene tutto.</p>
+{% endblock %}
