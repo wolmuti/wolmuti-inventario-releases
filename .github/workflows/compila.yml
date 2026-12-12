@@ -1,0 +1,67 @@
+# Compila Inventario Interno a ogni modifica su main (o a richiesta: Actions › Compila › Run workflow).
+# I file si scaricano dalla pagina dell'esecuzione, sezione «Artifacts»:
+#   - installer Windows (.exe con Python incluso, non serve altro)
+#   - zip portatile per Windows, macOS e Linux (serve Python 3.10+, si avvia con avvia.*)
+name: Compila
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  versione:
+    runs-on: ubuntu-24.04
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "v=$(grep -m1 '^VERSIONE = ' app/app.py | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+
+  installer-windows:
+    needs: versione
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - name: Crea l'installer
+        run: ./app/windows/build_installer.sh "${{ needs.versione.outputs.v }}"
+      - run: cd app/windows/build && sha256sum InventarioInterno-Setup-*.exe | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InventarioInterno-Setup-${{ needs.versione.outputs.v }}-Windows
+          path: |
+            app/windows/build/InventarioInterno-Setup-*.exe
+            app/windows/build/SHA256SUMS.txt
+          compression-level: 0
+
+  zip-portatile:
+    needs: versione
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Verifica che l'app si avvii
+        run: |
+          cd app && python -m pip install -q -r requirements.txt
+          python -c "import ast,sys; ast.parse(open('app.py').read())"
+          (timeout 20 python app.py > avvio.log 2>&1 &) ; sleep 8
+          curl -sf -o /dev/null -w "HTTP %{http_code}\n" http://127.0.0.1:8080/ || (cat avvio.log; exit 1)
+          rm -rf dati avvio.log
+      - name: Crea lo zip
+        run: |
+          N="InventarioInterno-${{ needs.versione.outputs.v }}"
+          mkdir -p "dist/$N"
+          cp -r app/. "dist/$N/"
+          rm -rf "dist/$N/windows" "dist/$N/dati" "dist/$N/.venv" "dist/$N"/__pycache__
+          chmod +x "dist/$N/avvia.sh" "dist/$N/avvia.command"
+          cd dist && zip -qr "$N-portatile.zip" "$N" && sha256sum "$N-portatile.zip" | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InventarioInterno-${{ needs.versione.outputs.v }}-portatile
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          compression-level: 0
