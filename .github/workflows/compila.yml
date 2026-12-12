@@ -13,7 +13,7 @@ jobs:
     outputs:
       v: ${{ steps.v.outputs.v }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: v
         run: echo "v=$(grep -m1 '^VERSIONE = ' app/app.py | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
 
@@ -21,14 +21,14 @@ jobs:
     needs: versione
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: sudo apt-get update && sudo apt-get install -y nsis
       - name: Crea l'installer
         run: ./app/windows/build_installer.sh "${{ needs.versione.outputs.v }}"
       - run: cd app/windows/build && sha256sum InventarioInterno-Setup-*.exe | tee SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: InventarioInterno-Setup-${{ needs.versione.outputs.v }}-Windows
           path: |
@@ -40,8 +40,8 @@ jobs:
     needs: versione
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - name: Verifica che l'app si avvii
         run: |
@@ -58,7 +58,7 @@ jobs:
           rm -rf "dist/$N/windows" "dist/$N/dati" "dist/$N/.venv" "dist/$N"/__pycache__
           chmod +x "dist/$N/avvia.sh" "dist/$N/avvia.command"
           cd dist && zip -qr "$N-portatile.zip" "$N" && sha256sum "$N-portatile.zip" | tee SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: InventarioInterno-${{ needs.versione.outputs.v }}-portatile
           path: |
