@@ -1,7 +1,16 @@
 # Inventario Interno
 
-Programma gratuito e semplice per gestire l'inventario dei dispositivi (PC, monitor, telefoni…)
-e creare il **verbale di consegna** e di **restituzione** della strumentazione, in ODT e PDF.
+Programma gratuito e semplice pensato soprattutto per la **Pubblica Amministrazione**, dove
+**ufficio acquisti, CED e segreteria** devono gestire insieme acquisti, consegne e inventario
+della strumentazione (PC, monitor, telefoni…), inserendo i dati **a mano**.
+
+Il flusso tipico: arriva una fornitura, si carica la **fattura** con le macchine e i loro
+**numeri di serie**, poi si assegnano i dispositivi ai dipendenti con il **verbale di consegna**
+(e più avanti di **restituzione**), in ODT e PDF.
+
+> Inventario Interno è un prodotto a sé: non è una versione ridotta di Rilevio. Rilevio scopre e
+> legge in automatico i dispositivi collegati alla rete; Inventario Interno registra i beni
+> acquistati e consegnati, partendo dai documenti amministrativi.
 
 Si usa dal browser e funziona su **Windows, macOS, Linux, macchina virtuale o NAS** (Docker).
 
