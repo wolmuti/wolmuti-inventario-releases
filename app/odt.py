@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 from xml.sax.saxutils import escape
 
-RIGHE_MINIME = 8  # come nel facsimile: la tabella ha sempre almeno 8 righe
+RIGHE_PRIMA_PAGINA = 10  # la prima pagina ha sempre 10 righe; le altre vanno nelle pagine seguenti
 CAMPI_RIGA = ["TIPOLOGIA", "MODELLO", "INVENTARIO", "SERIALE", "FORNITORE", "FATTURA"]
 
 
@@ -32,26 +32,69 @@ def _logo_xml(nome_file: str, larghezza_cm: float, altezza_cm: float) -> str:
     )
 
 
-def genera_odt(modello: str, valori: dict, righe: list[dict], logo: str | None = None) -> bytes:
-    zin = zipfile.ZipFile(modello)
-    content = _normalizza_segnaposto(zin.read("content.xml").decode("utf-8"))
+def _compila_riga(riga_modello: str, riga: dict) -> str:
+    x = riga_modello
+    for k in CAMPI_RIGA:
+        x = x.replace("{{%s}}" % k, escape(str(riga.get(k) or "")))
+    return x
 
-    # --- righe della tabella dispositivi
+
+def _righe_tabella(content: str, righe: list[dict]) -> str:
+    """Ripete la riga con {{TIPOLOGIA}}: 10 righe nella prima pagina (vuote se servono);
+    se i dispositivi sono di più, la tabella prosegue in una nuova pagina con l'intestazione ripetuta."""
     m = None
     for r in re.finditer(r"<table:table-row\b.*?</table:table-row>", content, re.S):
         if "{{TIPOLOGIA}}" in r.group(0):
             m = r
             break
-    if m:
-        riga_modello = m.group(0)
-        out = []
-        tutte = list(righe) + [{}] * max(0, RIGHE_MINIME - len(righe))
-        for riga in tutte:
-            x = riga_modello
-            for k in CAMPI_RIGA:
-                x = x.replace("{{%s}}" % k, escape(str(riga.get(k) or "")))
-            out.append(x)
-        content = content[: m.start()] + "".join(out) + content[m.end():]
+    if not m:
+        return content
+    inizio = content.rfind("<table:table ", 0, m.start())
+    fine = content.index("</table:table>", m.end()) + len("</table:table>")
+    if inizio < 0:
+        return content
+    apertura = content[inizio:m.start()]  # tag della tabella, colonne e riga di intestazione
+    chiusura = content[m.end():fine]
+    riga_modello = m.group(0)
+
+    # l'intestazione si ripete in cima a ogni pagina
+    tag = re.match(r"<table:table [^>]*>", apertura).group(0)
+    corpo = apertura[len(tag):]
+    if "<table:table-header-rows>" not in corpo:
+        p = corpo.find("<table:table-row")
+        if p >= 0:
+            corpo = corpo[:p] + "<table:table-header-rows>" + corpo[p:] + "</table:table-header-rows>"
+
+    prima = list(righe[:RIGHE_PRIMA_PAGINA])
+    prima += [{}] * (RIGHE_PRIMA_PAGINA - len(prima))
+    tabelle = tag + corpo + "".join(_compila_riga(riga_modello, r) for r in prima) + chiusura
+
+    resto = list(righe[RIGHE_PRIMA_PAGINA:])
+    if resto:
+        # seconda tabella con salto pagina prima: stessa larghezza e stile della prima
+        stile = re.search(r'table:style-name="([^"]+)"', tag)
+        nome_stile = stile.group(1) if stile else ""
+        props = re.search(r'<style:style style:name="%s" style:family="table">\s*<style:table-properties([^>]*?)/?>'
+                          % re.escape(nome_stile), content)
+        attr = props.group(1) if props else ""
+        attr = re.sub(r'\s*fo:break-before="[^"]*"', "", attr)
+        nuovo_stile = (f'<style:style style:name="{nome_stile}_seguito" style:family="table">'
+                       f'<style:table-properties{attr} fo:break-before="page"/></style:style>')
+        tag2 = re.sub(r'table:name="([^"]+)"', r'table:name="\1_seguito"', tag)
+        tag2 = tag2.replace(f'table:style-name="{nome_stile}"', f'table:style-name="{nome_stile}_seguito"') if nome_stile \
+            else tag2
+        tabelle += tag2 + corpo + "".join(_compila_riga(riga_modello, r) for r in resto) + chiusura
+        content = content[:inizio] + tabelle + content[fine:]
+        return content.replace("</office:automatic-styles>", nuovo_stile + "</office:automatic-styles>", 1)
+    return content[:inizio] + tabelle + content[fine:]
+
+
+def genera_odt(modello: str, valori: dict, righe: list[dict], logo: str | None = None) -> bytes:
+    zin = zipfile.ZipFile(modello)
+    content = _normalizza_segnaposto(zin.read("content.xml").decode("utf-8"))
+
+    # --- righe della tabella dispositivi
+    content = _righe_tabella(content, righe)
 
     # --- logo
     extra_files = {}

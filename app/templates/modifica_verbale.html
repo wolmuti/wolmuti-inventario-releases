@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% block titolo %}Modifica verbale {{ v.numero }}{% endblock %}{% block corpo %}
+<p><a href="{{ url_for('verbale', id=v.id) }}">← Verbale n. {{ v.numero }}</a></p>
+<h1>Modifica verbale di {{ v.tipo }} n. {{ v.numero }}</h1>
+{% if firmato %}<div class="flash avviso">Questo verbale ha già una copia firmata in archivio. Dopo la modifica ristampalo, fallo firmare di nuovo e carica la nuova copia.</div>{% endif %}
+<form method="post" class="card">
+<div class="griglia">
+<label>Numero<input name="numero" value="{{ v.numero }}" required></label>
+<label>Data di {{ v.tipo }}<input type="date" name="data" value="{{ v.data }}" required></label>
+<label>Dipendente
+{% if consegna %}<select name="dipendente_id">{% for p in persone %}<option value="{{ p.id }}" {% if p.id == v.dipendente_id %}selected{% endif %}>{{ p.nome }}{% if p.reparto %} ({{ p.reparto }}){% endif %}</option>{% endfor %}</select>
+{% else %}<input value="{{ v.nome }}" disabled><small>In una restituzione il dipendente non si cambia: annulla il verbale e rifallo.</small>{% endif %}</label>
+<label>{{ 'Stato dei beni / note (stampate sul verbale)' if not consegna else 'Note interne (non stampate)' }}<input name="note" value="{{ v.note or '' }}"></label>
+</div>
+
+<h2>Dispositivi nel verbale</h2>
+<p class="suggerimento">Puoi correggere il testo stampato sul verbale. Per togliere un dispositivo spunta «Togli»: torna com'era prima di questo verbale.</p>
+<div class="scorri"><table class="tabella-modifica"><tr><th>Togli</th><th>Tipologia</th><th>Marca e modello</th><th>Inv.</th><th>Seriale</th><th>Fornitore</th><th>Fattura</th></tr>
+{% for r in righe %}<tr>
+<td>{% if r.dispositivo_id in bloccati %}<span title="Il dispositivo ha movimenti successivi a questo verbale">🔒</span>{% else %}<input type="checkbox" name="togli" value="{{ r.dispositivo_id }}">{% endif %}</td>
+{% for c in ['tipologia', 'marca_modello', 'inventario', 'seriale', 'fornitore', 'fattura'] %}<td><input name="{{ c }}_{{ r.rid }}" value="{{ r[c] or '' }}"></td>{% endfor %}
+</tr>{% endfor %}</table></div>
+<label class="inline"><input type="checkbox" name="aggiorna_schede" value="1"> applica le correzioni anche alle schede dei dispositivi</label>
+
+<h2>Aggiungi dispositivi</h2>
+{% if disponibili %}
+<input class="filtro" data-filtro="tr.scelta" placeholder="Filtra per tipo, modello, inventario, seriale…">
+<table><tr><th></th><th>Tipologia</th><th>Marca e modello</th><th>Inv.</th><th>Seriale</th><th>Fornitore</th></tr>
+{% for r in disponibili %}<tr class="scelta"><td><input type="checkbox" name="aggiungi" value="{{ r.id }}" id="a{{ r.id }}"></td>
+<td><label for="a{{ r.id }}">{{ r.tipologia }}</label></td><td>{{ r.marca_modello or '' }}</td><td>{{ r.inventario or '' }}</td><td>{{ r.seriale or '' }}</td><td>{{ r.fornitore or '' }}</td></tr>{% endfor %}</table>
+{% else %}<p class="vuoto">{{ 'Nessun dispositivo in magazzino.' if consegna else 'Il dipendente non ha altri dispositivi assegnati.' }}</p>{% endif %}
+
+<div class="bottoni"><button class="btn primario">Salva modifiche</button> <a class="btn" href="{{ url_for('verbale', id=v.id) }}">Annulla</a></div>
+</form>{% endblock %}
