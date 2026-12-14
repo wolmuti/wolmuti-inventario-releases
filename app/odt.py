@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 from xml.sax.saxutils import escape
 
-RIGHE_PRIMA_PAGINA = 10  # la prima pagina ha sempre 10 righe; le altre vanno nelle pagine seguenti
+RIGHE_PER_PAGINA = 9  # 10 righe per pagina compresa l'intestazione; sotto, su ogni pagina, testo e firme
 CAMPI_RIGA = ["TIPOLOGIA", "MODELLO", "INVENTARIO", "SERIALE", "FORNITORE", "FATTURA"]
 
 
@@ -40,8 +40,9 @@ def _compila_riga(riga_modello: str, riga: dict) -> str:
 
 
 def _righe_tabella(content: str, righe: list[dict]) -> str:
-    """Ripete la riga con {{TIPOLOGIA}}: 10 righe nella prima pagina (vuote se servono);
-    se i dispositivi sono di più, la tabella prosegue in una nuova pagina con l'intestazione ripetuta."""
+    """Ripete la riga con {{TIPOLOGIA}}: ogni pagina ha l'intestazione e 9 righe (vuote se servono),
+    seguite dal testo e dalle firme. Con più di 9 dispositivi la parte da tabella a firme si ripete
+    su una nuova pagina per ogni gruppo di 9."""
     m = None
     for r in re.finditer(r"<table:table-row\b.*?</table:table-row>", content, re.S):
         if "{{TIPOLOGIA}}" in r.group(0):
@@ -50,43 +51,36 @@ def _righe_tabella(content: str, righe: list[dict]) -> str:
     if not m:
         return content
     inizio = content.rfind("<table:table ", 0, m.start())
-    fine = content.index("</table:table>", m.end()) + len("</table:table>")
     if inizio < 0:
         return content
+    fine_blocco = content.rfind("</office:text>")
     apertura = content[inizio:m.start()]  # tag della tabella, colonne e riga di intestazione
-    chiusura = content[m.end():fine]
+    resto_blocco = content[m.end():fine_blocco]  # fine tabella, testo «I beni…», data e firme
     riga_modello = m.group(0)
 
-    # l'intestazione si ripete in cima a ogni pagina
+    gruppi = [righe[k:k + RIGHE_PER_PAGINA] for k in range(0, len(righe), RIGHE_PER_PAGINA)] or [[]]
     tag = re.match(r"<table:table [^>]*>", apertura).group(0)
-    corpo = apertura[len(tag):]
-    if "<table:table-header-rows>" not in corpo:
-        p = corpo.find("<table:table-row")
-        if p >= 0:
-            corpo = corpo[:p] + "<table:table-header-rows>" + corpo[p:] + "</table:table-header-rows>"
-
-    prima = list(righe[:RIGHE_PRIMA_PAGINA])
-    prima += [{}] * (RIGHE_PRIMA_PAGINA - len(prima))
-    tabelle = tag + corpo + "".join(_compila_riga(riga_modello, r) for r in prima) + chiusura
-
-    resto = list(righe[RIGHE_PRIMA_PAGINA:])
-    if resto:
-        # seconda tabella con salto pagina prima: stessa larghezza e stile della prima
-        stile = re.search(r'table:style-name="([^"]+)"', tag)
-        nome_stile = stile.group(1) if stile else ""
+    stile = re.search(r'table:style-name="([^"]+)"', tag)
+    nome_stile = stile.group(1) if stile else ""
+    blocchi = []
+    for n, gruppo in enumerate(gruppi):
+        gruppo = list(gruppo) + [{}] * (RIGHE_PER_PAGINA - len(gruppo))
+        blocco = apertura + "".join(_compila_riga(riga_modello, r) for r in gruppo) + resto_blocco
+        if n:
+            # nomi delle tabelle univoci e salto pagina prima della tabella
+            blocco = re.sub(r'table:name="([^"]+)"', lambda x: f'table:name="{x.group(1)}_p{n + 1}"', blocco)
+            if nome_stile:
+                blocco = blocco.replace(f'table:style-name="{nome_stile}"', f'table:style-name="{nome_stile}_seguito"', 1)
+        blocchi.append(blocco)
+    content = content[:inizio] + "".join(blocchi) + content[fine_blocco:]
+    if len(gruppi) > 1 and nome_stile:
         props = re.search(r'<style:style style:name="%s" style:family="table">\s*<style:table-properties([^>]*?)/?>'
                           % re.escape(nome_stile), content)
-        attr = props.group(1) if props else ""
-        attr = re.sub(r'\s*fo:break-before="[^"]*"', "", attr)
+        attr = re.sub(r'\s*fo:break-before="[^"]*"', "", props.group(1) if props else "")
         nuovo_stile = (f'<style:style style:name="{nome_stile}_seguito" style:family="table">'
                        f'<style:table-properties{attr} fo:break-before="page"/></style:style>')
-        tag2 = re.sub(r'table:name="([^"]+)"', r'table:name="\1_seguito"', tag)
-        tag2 = tag2.replace(f'table:style-name="{nome_stile}"', f'table:style-name="{nome_stile}_seguito"') if nome_stile \
-            else tag2
-        tabelle += tag2 + corpo + "".join(_compila_riga(riga_modello, r) for r in resto) + chiusura
-        content = content[:inizio] + tabelle + content[fine:]
-        return content.replace("</office:automatic-styles>", nuovo_stile + "</office:automatic-styles>", 1)
-    return content[:inizio] + tabelle + content[fine:]
+        content = content.replace("</office:automatic-styles>", nuovo_stile + "</office:automatic-styles>", 1)
+    return content
 
 
 def genera_odt(modello: str, valori: dict, righe: list[dict], logo: str | None = None) -> bytes:

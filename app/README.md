@@ -89,7 +89,7 @@ doppie graffe:
 | `{{NOTE}}` | note sullo stato dei beni (restituzione) |
 | `{{ENTE}}`, `{{CONSEGNATARIO}}` | dalle impostazioni |
 | `{{LUOGO}}` | dalle impostazioni (non usato nei modelli predefiniti) |
-| `{{TIPOLOGIA}}`, `{{MODELLO}}`, `{{INVENTARIO}}`, `{{SERIALE}}`, `{{FORNITORE}}`, `{{FATTURA}}` | riga della tabella, ripetuta per ogni dispositivo: 10 righe nella prima pagina; se i dispositivi sono di più la tabella prosegue nella pagina seguente con l'intestazione ripetuta |
+| `{{TIPOLOGIA}}`, `{{MODELLO}}`, `{{INVENTARIO}}`, `{{SERIALE}}`, `{{FORNITORE}}`, `{{FATTURA}}` | riga della tabella, ripetuta per ogni dispositivo: ogni pagina ha 10 righe (intestazione + 9 dispositivi) seguite dal testo e dalle firme; ogni 9 dispositivi si aggiunge una pagina |
 
 Per cambiare testi o impaginazione: Impostazioni → scarica il modello → modificalo con
 LibreOffice → ricaricalo.
