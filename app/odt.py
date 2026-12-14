@@ -39,6 +39,25 @@ def _compila_riga(riga_modello: str, riga: dict) -> str:
     return x
 
 
+def _intestazione(content: str) -> str:
+    """Parte iniziale del modello da ripetere su ogni pagina: dal primo paragrafo (che apre la pagina)
+    fino al paragrafo con {{UNITA}} compreso. Vuota se il modello non ha questa struttura."""
+    corpo = content.find("<office:text")
+    if corpo < 0 or "{{UNITA}}" not in content:
+        return ""
+    primo = content.find("<text:p ", corpo)
+    pos_unita = content.find("{{UNITA}}")
+    fine = content.find("</text:p>", pos_unita)
+    if primo < 0 or fine < 0 or not (primo < pos_unita < content.find("<table:table ", corpo)):
+        return ""
+    stile = re.match(r'<text:p text:style-name="([^"]+)"', content[primo:])
+    # il primo paragrafo deve avere il salto pagina nel suo stile, altrimenti non si ripete
+    if not stile or not re.search(r'<style:style style:name="%s"[^>]*>\s*<style:paragraph-properties[^>]*fo:break-before="page"'
+                                  % re.escape(stile.group(1)), content):
+        return ""
+    return content[primo:fine + len("</text:p>")]
+
+
 def _righe_tabella(content: str, righe: list[dict]) -> str:
     """Ripete la riga con {{TIPOLOGIA}}: ogni pagina ha l'intestazione e 9 righe (vuote se servono),
     seguite dal testo e dalle firme. Con più di 9 dispositivi la parte da tabella a firme si ripete
@@ -59,6 +78,7 @@ def _righe_tabella(content: str, righe: list[dict]) -> str:
     riga_modello = m.group(0)
 
     gruppi = [righe[k:k + RIGHE_PER_PAGINA] for k in range(0, len(righe), RIGHE_PER_PAGINA)] or [[]]
+    intestazione = _intestazione(content)
     tag = re.match(r"<table:table [^>]*>", apertura).group(0)
     stile = re.search(r'table:style-name="([^"]+)"', tag)
     nome_stile = stile.group(1) if stile else ""
@@ -67,13 +87,16 @@ def _righe_tabella(content: str, righe: list[dict]) -> str:
         gruppo = list(gruppo) + [{}] * (RIGHE_PER_PAGINA - len(gruppo))
         blocco = apertura + "".join(_compila_riga(riga_modello, r) for r in gruppo) + resto_blocco
         if n:
-            # nomi delle tabelle univoci e salto pagina prima della tabella
-            blocco = re.sub(r'table:name="([^"]+)"', lambda x: f'table:name="{x.group(1)}_p{n + 1}"', blocco)
-            if nome_stile:
+            if intestazione:
+                # nuova pagina che inizia con la stessa intestazione (logo, settore, unità)
+                blocco = intestazione + blocco
+            elif nome_stile:
                 blocco = blocco.replace(f'table:style-name="{nome_stile}"', f'table:style-name="{nome_stile}_seguito"', 1)
+            # nomi di tabelle e oggetti univoci
+            blocco = re.sub(r'(table|draw):name="([^"]+)"', lambda x: f'{x.group(1)}:name="{x.group(2)}_p{n + 1}"', blocco)
         blocchi.append(blocco)
     content = content[:inizio] + "".join(blocchi) + content[fine_blocco:]
-    if len(gruppi) > 1 and nome_stile:
+    if len(gruppi) > 1 and nome_stile and not intestazione:
         props = re.search(r'<style:style style:name="%s" style:family="table">\s*<style:table-properties([^>]*?)/?>'
                           % re.escape(nome_stile), content)
         attr = re.sub(r'\s*fo:break-before="[^"]*"', "", props.group(1) if props else "")
@@ -103,7 +126,9 @@ def genera_odt(modello: str, valori: dict, righe: list[dict], logo: str | None =
         nome = "logo_inventario" + ext
         with open(logo, "rb") as f:
             extra_files["Pictures/" + nome] = f.read()
-        content = content.replace("{{LOGO}}", _logo_xml(nome, larg, alt))
+        parti = content.split("{{LOGO}}")
+        content = parti[0] + "".join(_logo_xml(nome, larg, alt).replace('draw:name="Logo"', f'draw:name="Logo{i}"') + parte
+                                     for i, parte in enumerate(parti[1:], 1))
     else:
         content = content.replace("{{LOGO}}", escape(valori.get("LOGO_TESTO", "") or ""))
 
