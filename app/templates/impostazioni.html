@@ -3,7 +3,7 @@
 <form method="post" enctype="multipart/form-data" class="card griglia">
 <h2 class="largo">Intestazione del verbale</h2>
 <label>Nome della società / ente<input name="ente" value="{{ v.ente }}" placeholder="Es. Rossi S.r.l."><small>Sostituisce "Ente/Società" in fondo al verbale e appare in alto nell'app</small></label>
-<label>Luogo (es. Milano)<input name="luogo" value="{{ v.luogo }}"></label>
+<label>Luogo<input name="luogo" value="{{ v.luogo }}"><small>Non viene più stampato nel verbale predefinito (in fondo compare "Ente, lì data"). Resta disponibile come {{ '{{LUOGO}}' }} nei modelli personalizzati.</small></label>
 <label>Settore<input name="settore" value="{{ v.settore }}"></label>
 <label>Unità<input name="unita" value="{{ v.unita }}"></label>
 <label>Il Consegnatario (nome stampato sotto la firma)<input name="consegnatario" value="{{ v.consegnatario }}"></label>

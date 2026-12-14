@@ -1,7 +1,8 @@
 {% extends 'base.html' %}{% block titolo %}Verbale {{ v.numero }}{% endblock %}{% block corpo %}
 <div class="intestazione"><h1>Verbale di {{ v.tipo }} n. {{ v.numero }}</h1>
 <div>{% if pdf_ok %}<a class="btn primario" target="_blank" href="{{ url_for('verbale_pdf', id=v.id, stampa=1) }}">🖨 Apri PDF / Stampa</a> <a class="btn" href="{{ url_for('verbale_pdf', id=v.id) }}">Scarica PDF</a>{% endif %}
-<a class="btn {% if not pdf_ok %}primario{% endif %}" href="{{ url_for('verbale_odt', id=v.id) }}">Scarica ODT</a></div></div>
+<a class="btn {% if not pdf_ok %}primario{% endif %}" href="{{ url_for('verbale_odt', id=v.id) }}">Scarica ODT</a>
+{% if puo_scrivere %}<a class="btn" href="{{ url_for('modifica_verbale', id=v.id) }}">✏️ Modifica</a>{% endif %}</div></div>
 <p><b>{{ v.nome }}</b> · {{ v.data|data_it }}{% if v.note %} · <i>{{ v.note }}</i>{% endif %}</p>
 <table><tr><th>Tipologia</th><th>Marca e modello</th><th>Inv.</th><th>Seriale</th><th>Fornitore</th><th>Fattura</th></tr>
 {% for r in righe %}<tr><td><a href="{{ url_for('dispositivo', id=r.dispositivo_id) }}">{{ r.tipologia }}</a></td><td>{{ r.marca_modello or '' }}</td><td>{{ r.inventario or '' }}</td><td>{{ r.seriale or '' }}</td><td>{{ r.fornitore or '' }}</td><td>{{ r.fattura or '' }}</td></tr>{% endfor %}</table>

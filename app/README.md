@@ -71,6 +71,9 @@ aggiornato da solo. Dalla v3 al primo accesso viene chiesto di creare l'utente a
 (la vecchia `APP_PASSWORD` non è più usata).
 Su Docker: `docker compose up -d --build`.
 
+Dalla 3.2.0, quando parte una versione nuova il programma salva prima una copia del database in
+`dati/backup_automatici/` (restano le ultime 20).
+
 ## Modello del verbale
 
 I modelli sono `modello/verbale_consegna.odt` (ricavato dal facsimile) e
@@ -84,8 +87,9 @@ doppie graffe:
 | `{{TITOLO}}`, `{{NUMERO}}` | titolo e numero del verbale |
 | `{{NOME}}`, `{{DATA}}`, `{{FRASE}}` | dipendente, data, "Le vengono consegnati in data" |
 | `{{NOTE}}` | note sullo stato dei beni (restituzione) |
-| `{{ENTE}}`, `{{LUOGO}}`, `{{CONSEGNATARIO}}` | dalle impostazioni |
-| `{{TIPOLOGIA}}`, `{{MODELLO}}`, `{{INVENTARIO}}`, `{{SERIALE}}`, `{{FORNITORE}}`, `{{FATTURA}}` | riga della tabella, ripetuta per ogni dispositivo (minimo 8 righe) |
+| `{{ENTE}}`, `{{CONSEGNATARIO}}` | dalle impostazioni |
+| `{{LUOGO}}` | dalle impostazioni (non usato nei modelli predefiniti) |
+| `{{TIPOLOGIA}}`, `{{MODELLO}}`, `{{INVENTARIO}}`, `{{SERIALE}}`, `{{FORNITORE}}`, `{{FATTURA}}` | riga della tabella, ripetuta per ogni dispositivo: ogni pagina ha 10 righe (intestazione + 9 dispositivi) seguite dal testo e dalle firme; ogni 9 dispositivi si aggiunge una pagina |
 
 Per cambiare testi o impaginazione: Impostazioni → scarica il modello → modificalo con
 LibreOffice → ricaricalo.

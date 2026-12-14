@@ -25,7 +25,7 @@ from flask import (Flask, Response, abort, flash, g, redirect, render_template,
 import odt
 import statistiche
 
-VERSIONE = "3.1.0"
+VERSIONE = "3.2.2"
 VERSIONE_LICENZA = "1"
 
 BASE = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
@@ -141,8 +141,38 @@ def chiudi_db(_):
         d.close()
 
 
+CARTELLA_BACKUP_AUTO = os.path.join(DATA_DIR, "backup_automatici")
+
+
+def backup_automatico(motivo):
+    """Copia di sicurezza del database (le ultime 20 restano in dati/backup_automatici)."""
+    if not os.path.exists(DB) or os.path.getsize(DB) == 0:
+        return None
+    os.makedirs(CARTELLA_BACKUP_AUTO, exist_ok=True)
+    nome = f"inventario_{datetime.now().strftime('%Y-%m-%d_%H%M%S')}_{secure_filename(motivo)}.db"
+    src = sqlite3.connect(DB)
+    dst = sqlite3.connect(os.path.join(CARTELLA_BACKUP_AUTO, nome))
+    src.backup(dst)
+    dst.close()
+    src.close()
+    copie = sorted(f for f in os.listdir(CARTELLA_BACKUP_AUTO) if f.startswith("inventario_") and f.endswith(".db"))
+    for vecchia in copie[:-20]:
+        os.remove(os.path.join(CARTELLA_BACKUP_AUTO, vecchia))
+    return nome
+
+
 def init_db():
     con = sqlite3.connect(DB)
+    # prima di aggiornare il database a una nuova versione ne salva una copia
+    try:
+        r = con.execute("SELECT valore FROM impostazioni WHERE chiave='versione_db'").fetchone()
+        ha_dati = True
+    except sqlite3.OperationalError:
+        r, ha_dati = None, False
+    if ha_dati and (not r or r[0] != VERSIONE):
+        con.close()
+        backup_automatico(f"prima_di_{VERSIONE}")
+        con = sqlite3.connect(DB)
     con.executescript(SCHEMA)
     # migrazione dalla v1: colonna sede e gruppi ricavati dai dati già presenti
     colonne = [r[1] for r in con.execute("PRAGMA table_info(dispositivi)")]
@@ -156,6 +186,7 @@ def init_db():
         for t in TIPOLOGIE_SUGGERITE:
             con.execute("INSERT OR IGNORE INTO gruppi (tipo, nome) VALUES ('categoria', ?)", (t,))
         con.execute("INSERT INTO impostazioni (chiave, valore) VALUES ('_categorie_iniziali', '1')")
+    con.execute("INSERT OR REPLACE INTO impostazioni (chiave, valore) VALUES ('versione_db', ?)", (VERSIONE,))
     con.commit()
     con.close()
 
@@ -859,6 +890,136 @@ def elimina_allegato(id):
     return redirect(url_for("verbale", id=a["verbale_id"]))
 
 
+CAMPI_RIGA_VERBALE = ["tipologia", "marca_modello", "inventario", "seriale", "fornitore", "fattura"]
+
+
+def ultimo_verbale_di(d, dispositivo_id):
+    return d.execute("SELECT MAX(verbale_id) FROM verbale_righe WHERE dispositivo_id=?", (dispositivo_id,)).fetchone()[0]
+
+
+@app.route("/verbali/<int:id>/modifica", methods=["GET", "POST"])
+def modifica_verbale(id):
+    d = db()
+    v = d.execute("SELECT v.*, p.nome FROM verbali v JOIN dipendenti p ON p.id=v.dipendente_id WHERE v.id=?", (id,)).fetchone()
+    if not v:
+        abort(404)
+    righe = d.execute("""SELECT r.rowid AS rid, r.*, x.stato, x.dipendente_id AS dip_attuale FROM verbale_righe r
+                         JOIN dispositivi x ON x.id=r.dispositivo_id WHERE r.verbale_id=? ORDER BY r.rowid""", (id,)).fetchall()
+    consegna = v["tipo"] == "consegna"
+    firmato = d.execute("SELECT 1 FROM allegati WHERE verbale_id=?", (id,)).fetchone() is not None
+    bloccati = {r["dispositivo_id"] for r in righe if ultimo_verbale_di(d, r["dispositivo_id"]) != id}
+
+    if request.method == "POST":
+        f = request.form
+        numero = f.get("numero", "").strip() or v["numero"]
+        data = f.get("data", "").strip() or v["data"]
+        note = f.get("note", "").strip()
+        nuovo_dip = f.get("dipendente_id", type=int) or v["dipendente_id"]
+        da_togliere = set(f.getlist("togli", type=int))
+        da_aggiungere = f.getlist("aggiungi", type=int)
+        aggiorna_schede = f.get("aggiorna_schede") == "1"
+        errori = []
+        try:
+            date.fromisoformat(data)
+        except ValueError:
+            errori.append("Data non valida")
+        if numero != v["numero"] and d.execute("SELECT 1 FROM verbali WHERE numero=? AND id<>?", (numero, id)).fetchone():
+            errori.append(f"Il numero {numero} è già usato da un altro verbale")
+        if not consegna:
+            nuovo_dip = v["dipendente_id"]
+        rimasti = [r for r in righe if r["dispositivo_id"] not in da_togliere]
+        if not rimasti and not da_aggiungere:
+            errori.append("Il verbale deve contenere almeno un dispositivo (per eliminarlo usa «Annulla verbale»)")
+        for r in righe:
+            if r["dispositivo_id"] in da_togliere and r["dispositivo_id"] in bloccati:
+                errori.append(f"{r['tipologia']} {r['inventario'] or ''}: ha movimenti successivi, non si può togliere")
+        if nuovo_dip != v["dipendente_id"] and any(r["dispositivo_id"] in bloccati for r in rimasti):
+            errori.append("Non si può cambiare dipendente: alcuni dispositivi hanno già movimenti successivi")
+        nuovi = []
+        if da_aggiungere:
+            nuovi = d.execute(f"SELECT * FROM dispositivi WHERE id IN ({','.join('?' * len(da_aggiungere))})", da_aggiungere).fetchall()
+            for x in nuovi:
+                ok = x["stato"] == "magazzino" if consegna else (x["stato"] == "assegnato" and x["dipendente_id"] == v["dipendente_id"])
+                if not ok or x["id"] in {r["dispositivo_id"] for r in righe}:
+                    errori.append(f"{x['tipologia']} {x['inventario'] or ''} non è disponibile per questo verbale")
+        if errori:
+            for e in errori:
+                flash(e, "errore")
+            return redirect(url_for("modifica_verbale", id=id))
+
+        modifiche = []
+        if numero != v["numero"]:
+            modifiche.append(f"numero {v['numero']} → {numero}")
+        if data != v["data"]:
+            modifiche.append(f"data {data_it(v['data'])} → {data_it(data)}")
+        if note != (v["note"] or ""):
+            modifiche.append("note")
+        if nuovo_dip != v["dipendente_id"]:
+            nome_nuovo = d.execute("SELECT nome FROM dipendenti WHERE id=?", (nuovo_dip,)).fetchone()
+            if not nome_nuovo:
+                abort(400)
+            modifiche.append(f"dipendente {v['nome']} → {nome_nuovo[0]}")
+            for r in rimasti:
+                if r["stato"] == "assegnato" and r["dip_attuale"] == v["dipendente_id"]:
+                    d.execute("UPDATE dispositivi SET dipendente_id=? WHERE id=?", (nuovo_dip, r["dispositivo_id"]))
+        d.execute("UPDATE verbali SET numero=?, data=?, note=?, dipendente_id=? WHERE id=?", (numero, data, note, nuovo_dip, id))
+
+        # righe: correzioni del testo stampato
+        for r in rimasti:
+            val = {c: f.get(f"{c}_{r['rid']}", "").strip() for c in CAMPI_RIGA_VERBALE}
+            if not val["tipologia"]:
+                val["tipologia"] = r["tipologia"]
+            cambiati = [c for c in CAMPI_RIGA_VERBALE if (r[c] or "") != val[c]]
+            if cambiati:
+                d.execute(f"UPDATE verbale_righe SET {', '.join(c + '=?' for c in CAMPI_RIGA_VERBALE)} WHERE rowid=?",
+                          [*val.values(), r["rid"]])
+                modifiche.append(f"riga {val['tipologia']} {val['inventario']}: {', '.join(cambiati)}")
+                if aggiorna_schede:
+                    d.execute(f"UPDATE dispositivi SET {', '.join(c + '=?' for c in CAMPI_RIGA_VERBALE)} WHERE id=?",
+                              [*val.values(), r["dispositivo_id"]])
+                    assicura_gruppo("categoria", val["tipologia"])
+                    assicura_gruppo("fornitore", val["fornitore"])
+        # righe tolte: il dispositivo torna com'era prima di questo verbale
+        for r in righe:
+            if r["dispositivo_id"] in da_togliere:
+                if consegna:
+                    d.execute("UPDATE dispositivi SET stato='magazzino', dipendente_id=NULL WHERE id=?", (r["dispositivo_id"],))
+                else:
+                    d.execute("UPDATE dispositivi SET stato='assegnato', dipendente_id=? WHERE id=?", (v["dipendente_id"], r["dispositivo_id"]))
+                d.execute("DELETE FROM verbale_righe WHERE rowid=?", (r["rid"],))
+                modifiche.append(f"tolto {descr_disp(r)}")
+        # dispositivi aggiunti
+        for x in nuovi:
+            d.execute("""INSERT INTO verbale_righe (verbale_id, dispositivo_id, tipologia, marca_modello, inventario, seriale,
+                         fornitore, fattura) VALUES (?,?,?,?,?,?,?,?)""",
+                      (id, x["id"], x["tipologia"], x["marca_modello"], x["inventario"], x["seriale"], x["fornitore"], x["fattura"]))
+            if consegna:
+                d.execute("UPDATE dispositivi SET stato='assegnato', dipendente_id=? WHERE id=?", (nuovo_dip, x["id"]))
+            else:
+                d.execute("UPDATE dispositivi SET stato='magazzino', dipendente_id=NULL WHERE id=?", (x["id"],))
+            modifiche.append(f"aggiunto {descr_disp(x)}")
+        if modifiche:
+            log("Verbale modificato", f"n. {numero}: " + "; ".join(modifiche))
+        d.commit()
+        if not modifiche:
+            flash("Nessuna modifica", "avviso")
+        elif firmato:
+            flash("Verbale modificato. Esiste già una copia firmata: ristampa il verbale, fallo firmare di nuovo e carica la nuova copia.", "avviso")
+        else:
+            flash("Verbale modificato", "ok")
+        return redirect(url_for("verbale", id=id))
+
+    persone = d.execute("SELECT * FROM dipendenti WHERE attivo=1 OR id=? ORDER BY nome", (v["dipendente_id"],)).fetchall()
+    if consegna:
+        disponibili = d.execute("SELECT * FROM dispositivi WHERE stato='magazzino' ORDER BY tipologia, inventario").fetchall()
+    else:
+        presenti = [r["dispositivo_id"] for r in righe]
+        disponibili = [x for x in d.execute("SELECT * FROM dispositivi WHERE stato='assegnato' AND dipendente_id=? ORDER BY tipologia",
+                                            (v["dipendente_id"],)).fetchall() if x["id"] not in presenti]
+    return render_template("modifica_verbale.html", v=v, righe=righe, persone=persone, disponibili=disponibili,
+                           bloccati=bloccati, firmato=firmato, consegna=consegna)
+
+
 @app.route("/verbali/<int:id>/annulla", methods=["POST"])
 def annulla_verbale(id):
     """Annulla l'ultimo verbale di un dispositivo (es. errore di inserimento) e ripristina lo stato."""
@@ -1185,7 +1346,8 @@ def backup():
             for f in files:
                 completo = os.path.join(radice, f)
                 rel = os.path.relpath(completo, DATA_DIR)
-                if rel in ("inventario.db", ".backup_tmp.db", ".secret_key") or rel.startswith("inventario.db-"):
+                if rel in ("inventario.db", ".backup_tmp.db", ".secret_key") or rel.startswith("inventario.db-") \
+                        or rel.startswith("backup_automatici" + os.sep) or rel.startswith("log" + os.sep):
                     continue
                 z.write(completo, rel)
     os.remove(tmp)
