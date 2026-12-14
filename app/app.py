@@ -25,7 +25,7 @@ from flask import (Flask, Response, abort, flash, g, redirect, render_template,
 import odt
 import statistiche
 
-VERSIONE = "3.2.0"
+VERSIONE = "3.2.2"
 VERSIONE_LICENZA = "1"
 
 BASE = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
